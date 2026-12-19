@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    SmartTV-Fresh-Toolkit 公共 ADB 与局域网电视连接模块
+    Xiaomi-TV-Optimizer 公共 ADB 与局域网电视连接模块
 .DESCRIPTION
     1. Resolve-AdbPath: 优先查找本地 tools\platform-tools\adb.exe -> 系统 PATH -> 缺失时支持一键从 Google 官方下载解压
     2. Resolve-TvIp: 自动检测本机局域网段，首次运行或切换新网络时提醒输入电视 IP，同网段直接回车复用

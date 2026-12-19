@@ -1,9 +1,9 @@
 [中文](README.md) | **English**
 
-# SmartTV-Fresh-Toolkit
+# Xiaomi-TV-Optimizer
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Latest Release](https://img.shields.io/github/v/release/MightyNight/SmartTV-Fresh-Toolkit)](https://github.com/MightyNight/SmartTV-Fresh-Toolkit/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/MightyNight/Xiaomi-TV-Optimizer)](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20TV-blue.svg)](#prerequisites)
 
 > A reversible debloating, ad-blocking, speed-boosting, and elder-friendly Live TV automation toolkit designed for **aging Smart TVs (1GB/2GB RAM) and Android TVs used by seniors**.
@@ -64,8 +64,8 @@ No APKs are stored in this repository. Download from official GitHub Releases as
 ## 🚀 Quick Start
 
 ```bash
-git clone https://github.com/MightyNight/SmartTV-Fresh-Toolkit.git
-cd SmartTV-Fresh-Toolkit
+git clone https://github.com/MightyNight/Xiaomi-TV-Optimizer.git
+cd Xiaomi-TV-Optimizer
 ```
 
 1. **Deploy / Update Live TV (`mytv-android`)**: Double-click `scripts/Update-Live-TV.bat` (or pass `-City` / `-Province` to `scripts/update-tv-live.ps1`).

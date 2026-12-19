@@ -200,7 +200,7 @@ function Invoke-FullRollback {
 
 # === 启动流程 ===
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "   SmartTV-Fresh-Toolkit | 小米电视去广告·桌面管理·流畅加速" -ForegroundColor Cyan
+Write-Host "   Xiaomi-TV-Optimizer | 小米电视去广告·桌面管理·流畅加速" -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 
 $ipInfo = Resolve-TvIp -TvIp $TvIp -WorkDir $WorkDir

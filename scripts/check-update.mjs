@@ -5,7 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const REPO_OWNER = 'MightyNight';
-const REPO_NAME = 'SmartTV-Fresh-Toolkit';
+const REPO_NAME = 'Xiaomi-TV-Optimizer';
 const DEFAULT_MODE = 'notify'; // 'notify' | 'silent' | 'off'
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const TIMEOUT_MS = 4000;

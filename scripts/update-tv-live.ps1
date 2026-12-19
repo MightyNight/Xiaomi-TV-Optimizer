@@ -31,7 +31,7 @@ $ApksDir = Join-Path $WorkDir 'apks'
 if (-not (Test-Path $ApksDir)) { New-Item -ItemType Directory -Path $ApksDir -Force | Out-Null }
 
 Write-Host "================================================================" -ForegroundColor Cyan
-Write-Host "   SmartTV-Fresh-Toolkit | 智能电视直播一键部署与测速更新工具" -ForegroundColor Cyan
+Write-Host "   Xiaomi-TV-Optimizer | 智能电视直播一键部署与测速更新工具" -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 
 # 非阻塞在线版本更新提醒（24 小时缓存，离线自动跳过）
@@ -79,7 +79,7 @@ if ($mytvPath -match 'package:') {
         Write-Host "    正在从 GitHub 下载最新 $archTag 版 mytv-android ..." -ForegroundColor Cyan
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         try {
-            $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/mytv-android/mytv-android/releases/latest' -Headers @{ 'User-Agent' = 'SmartTV-Fresh-Toolkit' } -TimeoutSec 20
+            $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/mytv-android/mytv-android/releases/latest' -Headers @{ 'User-Agent' = 'Xiaomi-TV-Optimizer' } -TimeoutSec 20
             $asset = $rel.assets | Where-Object { $_.name -match "$archTag.*original\.apk$" } | Select-Object -First 1
             if (-not $asset) { $asset = $rel.assets | Where-Object { $_.name -match 'all.*original\.apk$' } | Select-Object -First 1 }
             if (-not $asset) { throw "未在最新 Release 中找到匹配 $archTag 的 APK" }

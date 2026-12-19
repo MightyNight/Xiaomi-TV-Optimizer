@@ -1,9 +1,9 @@
 **中文** | [English](README.en.md)
 
-# SmartTV-Fresh-Toolkit | 老旧智能电视去广告提速与老人直播一键配置工具
+# Xiaomi-TV-Optimizer | 小米智能电视去广告提速与老人直播一键优化工具
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Latest Release](https://img.shields.io/github/v/release/MightyNight/SmartTV-Fresh-Toolkit)](https://github.com/MightyNight/SmartTV-Fresh-Toolkit/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/MightyNight/Xiaomi-TV-Optimizer)](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20TV-blue.svg)](#前置要求)
 
 > 一套专为**老旧智能电视（1GB/2GB 内存老机型）与家里老人使用的智能电视**打造的可逆去广告、流畅提速与直播/点播一键配置工具箱。支持小米电视安全精简回滚、路由器广告域名拦截，以及全国任意宽带/城市的**自动定位本地台 + 并发测速清洗 + 自动安装配置 `mytv-android`**。
@@ -72,11 +72,11 @@
 ### 1. 获取工具箱
 
 ```bash
-git clone https://github.com/MightyNight/SmartTV-Fresh-Toolkit.git
-cd SmartTV-Fresh-Toolkit
+git clone https://github.com/MightyNight/Xiaomi-TV-Optimizer.git
+cd Xiaomi-TV-Optimizer
 ```
 
-> 没有安装 Git？也可以直接前往 [Releases](https://github.com/MightyNight/SmartTV-Fresh-Toolkit/releases/latest) 下载最新 ZIP 压缩包并解压。
+> 没有安装 Git？也可以直接前往 [Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) 下载最新 ZIP 压缩包并解压。
 
 ### 2. 一键部署/更新电视直播源（通用所有 Android TV）
 
@@ -129,7 +129,7 @@ node scripts/check-update.mjs --apply
 ## 📂 目录结构
 
 ```text
-SmartTV-Fresh-Toolkit/
+Xiaomi-TV-Optimizer/
 ├── apks/
 │   └── README.md                # 开源 TV 软件官方 GitHub 链接、版本与架构选型备注（本地可放离线 APK）
 ├── tools/

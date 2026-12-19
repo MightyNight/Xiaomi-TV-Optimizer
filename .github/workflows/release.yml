@@ -23,7 +23,7 @@ jobs:
       - name: Package toolkit archive
         run: |
           mkdir -p dist
-          zip -r "dist/SmartTV-Fresh-Toolkit-${GITHUB_REF_NAME}.zip" \
+          zip -r "dist/Xiaomi-TV-Optimizer-${GITHUB_REF_NAME}.zip" \
             README.md README.en.md LICENSE CHANGELOG.md \
             apks/README.md tools/README.md \
             scripts output \
