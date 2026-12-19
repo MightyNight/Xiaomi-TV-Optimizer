@@ -1,10 +1,12 @@
 ﻿<#
 .SYNOPSIS
-    Xiaomi-TV-Optimizer 公共 ADB 与局域网电视连接模块
+    Xiaomi-TV-Optimizer v2.0 公共 ADB、自动品牌 Profile 匹配与局域网电视连接模块
 .DESCRIPTION
     1. Resolve-AdbPath: 优先查找本地 tools\platform-tools\adb.exe -> 系统 PATH -> 缺失时支持一键从 Google 官方下载解压
     2. Resolve-TvIp: 自动检测本机局域网段，首次运行或切换新网络时提醒输入电视 IP，同网段直接回车复用
-    3. Connect-TvAdb: 统一执行 ADB 连接、未授权遥控器确认重试与设备信息读取
+    3. Connect-TvAdb: 统一执行 ADB 连接、未授权遥控器确认重试与设备型号/品牌/架构/SDK 读取
+    4. Resolve-TvProfile: 按 priority 顺序自动匹配 profiles\*.json（小米优先，自动覆盖海信/TCL/创维与通用 Android TV 兜底）
+    5. Get-InstalledPackageSet: 读取电视实际已安装包集合，确保只操作存在的包，绝不误伤白名单
 #>
 
 function Get-ToolkitRoot {
@@ -104,7 +106,6 @@ function Resolve-TvIp {
         }
     }
 
-    # 去掉用户可能顺手输入的 :5555 端口
     $TvIp = ($TvIp -replace ':\d+$', '').Trim()
 
     return [PSCustomObject]@{
@@ -152,13 +153,100 @@ function Connect-TvAdb {
     }
 
     $model = ((& $Adb -s $Target shell getprop ro.product.model 2>&1) -join '').Trim()
+    $manufacturer = ((& $Adb -s $Target shell getprop ro.product.manufacturer 2>&1) -join '').Trim()
+    $brand = ((& $Adb -s $Target shell getprop ro.product.brand 2>&1) -join '').Trim()
     $abi = ((& $Adb -s $Target shell getprop ro.product.cpu.abi 2>&1) -join '').Trim()
-    $sdk = ((& $Adb -s $Target shell getprop ro.build.version.sdk 2>&1) -join '').Trim()
+    $sdkStr = ((& $Adb -s $Target shell getprop ro.build.version.sdk 2>&1) -join '').Trim()
+    $sdk = 0; [int]::TryParse($sdkStr, [ref]$sdk) | Out-Null
 
-    Write-Host "    已连接：$model | 架构：$abi | Android SDK $sdk" -ForegroundColor Green
+    Write-Host "    已连接：$model | 品牌：$manufacturer/$brand | 架构：$abi | Android SDK $sdk" -ForegroundColor Green
     return [PSCustomObject]@{
-        Model = $model
-        Abi   = $abi
-        Sdk   = $sdk
+        Model        = $model
+        Manufacturer = $manufacturer
+        Brand        = $brand
+        Abi          = $abi
+        Sdk          = $sdk
     }
+}
+
+function Resolve-TvProfile {
+    param(
+        $DeviceInfo,
+        [string]$WorkDir = (Get-ToolkitRoot),
+        [string]$ForceProfile = ''
+    )
+
+    $profilesDir = Join-Path $WorkDir 'profiles'
+    $allProfiles = @()
+    if (Test-Path $profilesDir) {
+        Get-ChildItem -Path $profilesDir -Filter '*.json' | ForEach-Object {
+            try {
+                $obj = Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+                $allProfiles += $obj
+            } catch {}
+        }
+    }
+    $allProfiles = $allProfiles | Sort-Object { if ($_.priority) { [int]$_.priority } else { 50 } }
+
+    if (-not [string]::IsNullOrWhiteSpace($ForceProfile)) {
+        $forced = $allProfiles | Where-Object { $_.id -eq $ForceProfile } | Select-Object -First 1
+        if ($forced) { return $forced }
+    }
+
+    $mfr = ($DeviceInfo.Manufacturer + '').ToLower()
+    $brd = ($DeviceInfo.Brand + '').ToLower()
+    $mdl = ($DeviceInfo.Model + '').ToLower()
+
+    foreach ($p in $allProfiles) {
+        if ($p.id -eq 'generic') { continue }
+        $hitMfr = $p.matchManufacturers | Where-Object { $_ -and $mfr.Contains($_.ToLower()) }
+        $hitBrd = $p.matchBrands | Where-Object { $_ -and $brd.Contains($_.ToLower()) }
+        $hitMdl = $p.matchModelPrefixes | Where-Object { $_ -and $mdl.StartsWith($_.ToLower()) }
+        if ($hitMfr -or $hitBrd -or $hitMdl) {
+            return $p
+        }
+    }
+
+    $generic = $allProfiles | Where-Object { $_.id -eq 'generic' } | Select-Object -First 1
+    if ($generic) { return $generic }
+
+    return [PSCustomObject]@{
+        id                     = 'generic'
+        displayName            = '通用 Android TV'
+        stockLaunchers         = @()
+        essentialWhitelist     = @()
+        adAndTelemetryPackages = @()
+        optionalBloatPackages  = @('com.hpplay.happyplay.aw')
+        idleBackgroundPackages = @()
+        adCacheDirs            = @('/sdcard/ad', '/sdcard/miad')
+    }
+}
+
+function Get-InstalledPackageSet {
+    param(
+        [string]$Adb,
+        [string]$Target
+    )
+    $set = New-Object 'System.Collections.Generic.HashSet[string]'
+    $raw = & $Adb -s $Target shell pm list packages 2>&1
+    foreach ($line in $raw) {
+        $s = ($line + '').Trim()
+        if ($s -match '^package:(.+)$') {
+            [void]$set.Add($Matches[1].Trim())
+        }
+    }
+    return $set
+}
+
+function Test-IsProtectedSystemPackage {
+    param(
+        [string]$Pkg,
+        [string[]]$Whitelist = @()
+    )
+    if ($Whitelist -contains $Pkg) { return $true }
+    # 跨品牌硬性防变砖关键词：严禁停用系统UI、设置、HDMI信号源、蓝牙/遥控器、网络核心
+    if ($Pkg -match 'systemui|\.settings$|tvinput|hdmi|bluetooth|remotecontroller|wifi|networkstack') {
+        return $true
+    }
+    return $false
 }

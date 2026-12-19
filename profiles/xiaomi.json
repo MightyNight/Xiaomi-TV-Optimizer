@@ -1,0 +1,82 @@
+{
+  "id": "xiaomi",
+  "displayName": "小米 / 红米智能电视 (MIUI TV / 澎湃 OS)",
+  "priority": 1,
+  "matchManufacturers": ["xiaomi", "mitv", "fengmi", "redmi"],
+  "matchBrands": ["xiaomi", "redmi", "mitv", "mi"],
+  "matchModelPrefixes": ["mitv", "mibox", "redmitv"],
+  "notes": "支持 Android 6~14 小米/红米电视；Android 7+ (SDK>=24) 支持 100% 可逆 pm disable-user 彻底关闭广告组件，Android 6 自动降级为无损 WAKE_LOCK ignore + 强停 + 缓存清理。",
+  "stockLaunchers": [
+    "com.mitv.tvhome",
+    "com.mitv.tvhome.atv"
+  ],
+  "essentialWhitelist": [
+    "com.mitv.tvhome",
+    "com.mitv.tvhome.atv",
+    "com.xiaomi.mitv.appstore",
+    "com.xiaomi.smarthome.tv.service",
+    "com.xiaomi.mitv.tvmanager",
+    "com.xiaomi.voicecontrol",
+    "com.xiaomi.mitv.settings",
+    "com.xiaomi.mitv.systemui",
+    "com.xiaomi.mitv.remotecontroller.service",
+    "com.xiaomi.miplay",
+    "com.xiaomi.mitv.smartshare",
+    "com.duokan.airkan.tvbox",
+    "com.xiaomi.mi_connect_service",
+    "com.droidlogic.tvinput",
+    "com.xiaomi.mitv.tvplayer"
+  ],
+  "adAndTelemetryPackages": [
+    "com.miui.systemAdSolution",
+    "com.xiaomi.mitv.adv",
+    "com.xiaomi.ad.service",
+    "com.miui.tv.analytics",
+    "com.xiaomi.statistic",
+    "com.xiaomi.tvqs",
+    "com.xiaomi.mitv.tvpush.tvpushservice",
+    "com.mitv.cloudcontrol",
+    "com.duokan.videodaily",
+    "com.mitv.screensaver",
+    "com.xiaomi.mibox.lockscreen",
+    "com.xiaomi.mitv.handbook"
+  ],
+  "optionalBloatPackages": [
+    "com.mitv.shoplugin",
+    "com.xiaomi.mitv.payment",
+    "com.xiaomi.mitv.pay",
+    "com.xiaomi.gamecenter.sdk.service.mibox",
+    "cleantools.mitv.com.tvcleantools",
+    "com.xiaomi.mitv.upgrade",
+    "com.xiaomi.mitv.karaoke.service",
+    "com.xm.webcontent",
+    "com.hpplay.happyplay.aw",
+    "com.xiaomi.tweather",
+    "com.xiaomi.mitv.calendar",
+    "com.xiaomi.mitv.shop"
+  ],
+  "idleBackgroundPackages": [
+    "com.xiaomi.mitv.mediaexplorer",
+    "com.xiaomi.smarthome.tv.service",
+    "com.xiaomi.mitv.appstore",
+    "com.xiaodianshi.tv.yst",
+    "com.ktcp.video",
+    "com.cibn.tv"
+  ],
+  "adCacheDirs": [
+    "/sdcard/miad",
+    "/sdcard/MIUI/ad",
+    "/sdcard/ad",
+    "/sdcard/Android/data/com.miui.systemAdSolution",
+    "/sdcard/Android/data/com.xiaomi.mitv.adv",
+    "/sdcard/Android/data/com.miui.tv.analytics",
+    "/sdcard/Android/data/com.xiaomi.statistic",
+    "/sdcard/Android/data/com.xiaomi.mitv.tvpush.tvpushservice",
+    "/sdcard/Android/data/com.mitv.cloudcontrol",
+    "/sdcard/Android/data/com.duokan.videodaily",
+    "/sdcard/Android/data/com.mitv.screensaver",
+    "/sdcard/Android/data/com.xiaomi.mibox.lockscreen",
+    "/sdcard/Android/data/com.mitv.tvhome/cache",
+    "/sdcard/Android/data/com.hpplay.happyplay.aw"
+  ]
+}

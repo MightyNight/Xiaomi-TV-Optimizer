@@ -1,0 +1,42 @@
+{
+  "id": "tcl",
+  "displayName": "TCL / 雷鸟智能电视",
+  "priority": 2,
+  "matchManufacturers": ["tcl", "ffalcon"],
+  "matchBrands": ["tcl", "ffalcon", "thunderbird"],
+  "matchModelPrefixes": ["tcl", "ffalcon"],
+  "notes": "TCL / 雷鸟电视安全去广告配置，保留灵控桌面/原生设置与 HDMI 信号源，仅清理广告、屏保推广、升级弹窗与乐播冗余组件。",
+  "stockLaunchers": [
+    "com.tcl.cyberui",
+    "com.tcl.launcher"
+  ],
+  "essentialWhitelist": [
+    "com.android.settings",
+    "com.android.systemui",
+    "com.tcl.tv",
+    "com.tcl.settings"
+  ],
+  "adAndTelemetryPackages": [
+    "com.tcl.adservice",
+    "com.tcl.bootadservice",
+    "com.tcl.usercenter",
+    "com.tcl.bi",
+    "com.tcl.screensaver"
+  ],
+  "optionalBloatPackages": [
+    "com.tcl.gamecenter",
+    "com.tcl.shop",
+    "com.tcl.ota",
+    "com.hpplay.happyplay.aw"
+  ],
+  "idleBackgroundPackages": [
+    "com.tcl.appmarket2"
+  ],
+  "adCacheDirs": [
+    "/sdcard/ad",
+    "/sdcard/tcl/ad",
+    "/sdcard/Android/data/com.tcl.adservice",
+    "/sdcard/Android/data/com.tcl.bootadservice",
+    "/sdcard/Android/data/com.hpplay.happyplay.aw"
+  ]
+}

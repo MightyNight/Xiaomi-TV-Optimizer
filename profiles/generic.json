@@ -1,0 +1,25 @@
+{
+  "id": "generic",
+  "displayName": "通用 Android TV / 电视盒子（索尼 / 当贝 / 腾讯极光 / 外贸盒子等）",
+  "priority": 99,
+  "matchManufacturers": ["*"],
+  "matchBrands": ["*"],
+  "matchModelPrefixes": ["*"],
+  "notes": "通用安全兜底配置：绝不误停未知原厂系统包，仅清理常见跨品牌第三方广告投屏（如乐播广告组件）、通用广告缓存，并执行无损流畅加速（关动画 + 清缓存 + 开源桌面/直播安装）。",
+  "stockLaunchers": [],
+  "essentialWhitelist": [
+    "com.android.settings",
+    "com.android.systemui",
+    "com.google.android.tvlauncher"
+  ],
+  "adAndTelemetryPackages": [],
+  "optionalBloatPackages": [
+    "com.hpplay.happyplay.aw"
+  ],
+  "idleBackgroundPackages": [],
+  "adCacheDirs": [
+    "/sdcard/ad",
+    "/sdcard/miad",
+    "/sdcard/Android/data/com.hpplay.happyplay.aw"
+  ]
+}

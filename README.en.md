@@ -6,7 +6,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/MightyNight/Xiaomi-TV-Optimizer)](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20TV-blue.svg)](#prerequisites)
 
-> A reversible debloating, ad-blocking, speed-boosting, and elder-friendly Live TV automation toolkit designed for **aging Smart TVs (1GB/2GB RAM) and Android TVs used by seniors**.
+> A **Xiaomi-first, multi-brand Smart TV** reversible debloating, ad-blocking, speed-boosting, open-source app suite, and elder-friendly Live TV automation toolkit (built-in profiles for Xiaomi/Redmi, Hisense/Vidda, TCL/FFalcon, Skyworth/Coocaa, and Generic Android TV).
 
 ---
 
@@ -30,8 +30,9 @@ Older Smart TVs (such as 1GB RAM Xiaomi TVs running Android 6/7) and TVs set up 
   - Auto-detects LAN subnet and prompts for TV IP on first run or network switch (press Enter to reuse on the same subnet).
   - Checks if `mytv-android` is installed on the TV; if missing, auto-downloads the exact architecture match (`armeabi-v7a` / `arm64-v8a`) from GitHub Releases and installs it via ADB.
   - Auto-detects user's province/city (overrideable via `-City` / `-Province`), probes public IPv4/IPv6 streams with 100 concurrency, pushes `/sdcard/tvbox/live.m3u` & `live.txt`, and auto-configures `mytv-android` via its local API (`:10591`).
-- **Xiaomi TV Debloat, Launcher Guard & Speed Boost (`scripts/Manage-Xiaomi-TV.bat`)**:
-  - Interactive menu: Native Clean Mode, Aerial Launcher Guard, Ad Cache Cleanup, One-Click Performance Boost (zero animations + cache trim + `WAKE_LOCK ignore`), and Full Factory Rollback.
+- **Xiaomi-First Multi-Brand Deep Optimizer (`scripts/Manage-Smart-TV.bat` / `scripts/Manage-Xiaomi-TV.bat`)**:
+  - Auto-detects TV brand & Android SDK and loads `profiles/*.json` (Xiaomi/Redmi priority, plus Hisense, TCL, Skyworth, and Generic Android TV fallback).
+  - 7-in-1 interactive menu including **One-Click Full Optimization** (auto-installs Aerial TV + LiteCast + FongMi/TV for Android 7+ or TVBoxOSC for Android 6, disables all detected ads/telemetry/bloat reversibly, boosts UI speed, and guards Aerial launcher with brick-safe confirmation) and **100% Factory Rollback**.
   - Preserves HDMI inputs, Bluetooth remote, Settings, Wi-Fi, Voice Assistant, and native casting.
 - **Router-Level Ad-Block Lists (`output/ad_domains.txt` & `output/ad_rules.yaml`)**:
   - 41 reverse-engineered Xiaomi TV ad & telemetry domains ready for AdGuard Home, OpenWrt, or Clash/Mihomo.
@@ -68,8 +69,8 @@ git clone https://github.com/MightyNight/Xiaomi-TV-Optimizer.git
 cd Xiaomi-TV-Optimizer
 ```
 
-1. **Deploy / Update Live TV (`mytv-android`)**: Double-click `scripts/Update-Live-TV.bat` (or pass `-City` / `-Province` to `scripts/update-tv-live.ps1`).
-2. **Manage / Speed-Boost Xiaomi TV**: Double-click `scripts/Manage-Xiaomi-TV.bat`.
+1. **Full Deep Optimize & Debloat (All Brands, Xiaomi-First)**: Double-click `scripts/Manage-Smart-TV.bat` (or `scripts/Manage-Xiaomi-TV.bat`) and pick `[1]` for a brand-new or parents' TV.
+2. **Deploy / Update Live TV (`mytv-android`)**: Double-click `scripts/Update-Live-TV.bat` (or pass `-City` / `-Province` to `scripts/update-tv-live.ps1`).
 3. **Router Ad-Blocking**: Import `output/ad_domains.txt` or `output/ad_rules.yaml` into your router / DNS blocker.
 
 ---

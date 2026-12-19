@@ -6,7 +6,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/MightyNight/Xiaomi-TV-Optimizer)](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20TV-blue.svg)](#前置要求)
 
-> 一套专为**老旧智能电视（1GB/2GB 内存老机型）与家里老人使用的智能电视**打造的可逆去广告、流畅提速与直播/点播一键配置工具箱。支持小米电视安全精简回滚、路由器广告域名拦截，以及全国任意宽带/城市的**自动定位本地台 + 并发测速清洗 + 自动安装配置 `mytv-android`**。
+> 一套**小米/红米智能电视优先深度适配、同时全面兼容海信/Vidda、TCL/雷鸟、创维/酷开及通用 Android TV** 的 100% 可逆去广告、流畅提速、开源全家桶与老人直播一键优化工具箱。支持全国任意宽带/城市的**自动定位本地台 + 并发测速清洗 + 自动安装配置 `mytv-android`**。
 
 ---
 
@@ -31,9 +31,12 @@
   - 自动识别电视 CPU 架构（32 位 `armeabi-v7a` / 64 位 `arm64-v8a`），未安装 `mytv-android` 时自动从 GitHub Releases 下载匹配版本并安装；
   - 自动定位当前公网 IP 所在省市（也支持 `-City` / `-Province` 手动指定），清洗并生成 **高清央视 + 主流卫视 + 本地台** 极速列表；
   - 自动推送至电视 `/sdcard/tvbox/live.m3u` 与 `live.txt`，通过局域网接口自动配置 `mytv-android`（含台标与 EPG 节目单）并重载生效。
-- **🚀 老旧小米电视去广告、桌面切换与流畅加速（`scripts/Manage-Xiaomi-TV.bat`）**
-  - 交互式 5 合 1 菜单：**原生洁净模式** / **Aerial 无广告桌面守护** / **清理广告缓存** / **一键流畅加速（关动画+清缓存+禁广告唤醒）** / **完全还原出厂状态**；
-  - 严格保留 HDMI 信号源、蓝牙遥控器、系统设置、Wi-Fi、小爱语音与小米互联投屏白名单。
+- **🚀 小米优先 · 全品牌智能电视一键深度优化与去广告（`scripts/Manage-Smart-TV.bat` / `scripts/Manage-Xiaomi-TV.bat`）**
+  - 自动识别电视品牌与 Android 版本并加载 `profiles/*.json`（**小米/红米 MIUI TV / 澎湃 OS 优先深度适配**，内置海信/Vidda、TCL/雷鸟、创维/酷开及通用 Android TV 兜底）；
+  - 交互式 **7 合 1 菜单**：**一键深度优化与彻底去广告（装开源全家桶 + 彻底关广告/遥测/推送 + 提速 + Aerial 无广告桌面）** / 原生洁净模式 / Aerial 桌面守护 / 仅关广告清缓存 / 一键流畅加速 / 仅装开源全家桶 / **100% 完全还原出厂状态**；
+  - 新版小米电视（Android 7.0+）自动执行可逆 `pm disable-user --user 0` + `WAKE_LOCK ignore` + 强停，老旧 Android 6 自动无损降级；
+  - 自动按 Android 版本与 CPU 架构分流安装开源全家桶（Android 7+ 自动装 `FongMi/TV`，Android 6 自动装 `TVBoxOSC`，同步安装 `Aerial TV` + `LiteCast`）；
+  - 严格执行双层白名单保护（HDMI 信号源、蓝牙遥控器、系统设置、Wi-Fi、小爱语音、小米互联投屏永不误停）。
 - **🛡️ 路由器级小米电视广告拦截规则（`output/ad_domains.txt` & `output/ad_rules.yaml`）**
   - 内置 41 条实机逆向提取的小米电视开机广告、屏保广告与遥测上报域名，可直接导入 AdGuard Home、OpenWrt、Clash/Mihomo 等路由器规则，从网络层彻底阻断广告预加载。
 
@@ -93,16 +96,18 @@ cd Xiaomi-TV-Optimizer
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-tv-live.ps1 -City "成都" -Province "四川"
 ```
 
-### 3. 小米老旧电视去广告、提速与桌面管理
+### 3. 小米及全品牌电视一键深度优化、去广告与提速
 
-直接双击运行 **`scripts/Manage-Xiaomi-TV.bat`**，按交互菜单选择：
-- `[1]` **原生洁净模式**：还原小米原生桌面与必要功能，保持广告/遥测插件停用或强停 + 清广告缓存；
-- `[2]` **Aerial 无广告桌面模式**：启用/修复 Aerial 桌面守护 + ADB 常开 + 清广告缓存；
-- `[3]` **仅清理广告缓存与强停广告进程**；
-- `[4]` **一键流畅加速**：关闭系统窗口/过渡动画、释放系统缓存、禁止广告唤醒（1GB 内存老电视提速明显）；
-- `[5]` **完全还原出厂状态**：一键关闭守护并恢复所有系统组件。
+直接双击运行 **`scripts/Manage-Smart-TV.bat`**（或兼容入口 `scripts/Manage-Xiaomi-TV.bat`），脚本会自动识别品牌与 Android 版本并展示 7 合 1 菜单：
+- **`[1]` 一键深度优化与彻底去广告（强烈推荐新电视 / 父母家新版小米电视首次使用）**：自动安装开源无广告全家桶（`Aerial TV` + `LiteCast` + Android 7+ 装 `FongMi/TV` / Android 6 装 `TVBoxOSC`）→ 启用 Aerial 守护与 ADB 常开 → 彻底停用所有命中的广告/遥测/推送/购物/乐播包 + 关动画提速 + 清缓存 → 经你遥控器实测 Aerial 正常后可选可逆停用原厂桌面；
+- **`[2]` 原生洁净模式**：保留原厂桌面与必要功能，彻底停用/强停广告与无关插件 + 清广告缓存；
+- **`[3]` Aerial 无广告桌面模式**：启用/修复 Aerial 桌面守护 + ADB 常开 + 清广告缓存；
+- **`[4]` 仅彻底关闭广告与清缓存（不切换桌面）**；
+- **`[5]` 一键流畅加速**：关闭系统窗口/过渡动画、释放系统缓存、禁止广告唤醒；
+- **`[6]` 仅安装/更新开源无广告全家桶**（本地 `apks/` 离线优先命中，缺失自动从 GitHub 下载）；
+- **`[7]` 100% 完全还原出厂状态**：一键关闭守护并恢复所有系统组件与动画。
 
-> 如需单独执行可逆停用或一键回滚，可使用 `scripts/debloat.ps1`、`scripts/rollback.ps1`（基础广告/插件）以及 `scripts/debloat_cast.ps1`、`scripts/rollback_cast.ps1`（乐播冗余投屏）。
+> 社区共建：如果你使用的是未收录品牌电视，可运行 `powershell -ExecutionPolicy Bypass -File .\scripts\export-profile-draft.ps1` 脱敏导出品牌包清单草案，欢迎提交 PR 新增 `profiles/<brand>.json`。
 
 ### 4. 路由器级拦截广告域名（强烈推荐）
 
@@ -130,6 +135,12 @@ node scripts/check-update.mjs --apply
 
 ```text
 Xiaomi-TV-Optimizer/
+├── profiles/                    # 小米优先 · 跨品牌声明式规则库（自动匹配加载）
+│   ├── xiaomi.json              # 小米 / 红米智能电视 (MIUI TV / 澎湃 OS) [优先]
+│   ├── hisense.json             # 海信 / Vidda 智能电视 (JUUI)
+│   ├── tcl.json                 # TCL / 雷鸟智能电视
+│   ├── skyworth.json            # 创维 / 酷开智能电视 (Coocaa)
+│   └── generic.json             # 通用 Android TV / 电视盒子安全兜底
 ├── apks/
 │   └── README.md                # 开源 TV 软件官方 GitHub 链接、版本与架构选型备注（本地可放离线 APK）
 ├── tools/
@@ -140,15 +151,18 @@ Xiaomi-TV-Optimizer/
 │   └── tvbox/
 │       └── config.example.json  # TVBoxOSC 本地合法配置示例模板
 ├── scripts/
+│   ├── Manage-Smart-TV.bat      # 【双击入口】全品牌（小米优先）一键深度优化、去广告与提速
+│   ├── Manage-Xiaomi-TV.bat     # 【兼容入口】同上，保留小米用户熟悉入口
 │   ├── Update-Live-TV.bat       # 【双击入口】智能电视直播一键部署与测速更新
-│   ├── Manage-Xiaomi-TV.bat     # 【双击入口】小米电视去广告、桌面切换与流畅加速
+│   ├── tv-manage.ps1            # 跨品牌 Profile 驱动核心引擎（7 合 1 交互优化与 100% 回滚）
+│   ├── install-tv-suite.ps1     # 开源全家桶自动分流安装器（离线优先 + GitHub 按架构下载）
 │   ├── update-tv-live.ps1       # 直播自动部署核心脚本（自动装 mytv + 自动城市匹配 + 推送配置）
 │   ├── clean-cn-tv.mjs          # 全国 IP 自动定位 + 100 并发分片测速直播源清洗引擎
 │   ├── build-tvbox-local.mjs    # 同步生成 TVBoxOSC 本地 live.m3u / live.txt / config.json
-│   ├── tv-manage.ps1            # 小米电视多模式管理与流畅加速核心脚本
-│   ├── common-adb.ps1           # 公共 ADB 自动下载与局域网 IP 识别模块
-│   ├── debloat.ps1 / rollback.ps1           # 小米电视可逆精简与一键回滚脚本
-│   ├── debloat_cast.ps1 / rollback_cast.ps1 # 乐播冗余投屏可逆停用与回滚脚本
+│   ├── common-adb.ps1           # 公共 ADB 自动下载、局域网 IP 识别与品牌 Profile 匹配模块
+│   ├── export-profile-draft.ps1 # 社区共建：脱敏导出任意品牌电视包清单草案
+│   ├── debloat.ps1 / rollback.ps1           # 小米电视独立可逆精简与一键回滚脚本
+│   ├── debloat_cast.ps1 / rollback_cast.ps1 # 乐播冗余投屏独立可逆停用与回滚脚本
 │   └── check-update.mjs         # GitHub 在线更新检测脚本
 ├── CHANGELOG.md
 ├── LICENSE

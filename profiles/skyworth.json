@@ -1,0 +1,38 @@
+{
+  "id": "skyworth",
+  "displayName": "创维 / 酷开智能电视 (Coocaa)",
+  "priority": 2,
+  "matchManufacturers": ["skyworth", "coocaa"],
+  "matchBrands": ["skyworth", "coocaa"],
+  "matchModelPrefixes": ["skyworth", "coocaa"],
+  "notes": "创维 / 酷开电视安全去广告配置，仅清理酷开广告引擎、消息推送、屏保广告与乐播冗余组件，保留系统设置与信号源。",
+  "stockLaunchers": [
+    "com.tianci.movieplatform",
+    "com.coocaa.os.launcher"
+  ],
+  "essentialWhitelist": [
+    "com.android.settings",
+    "com.android.systemui",
+    "com.tianci.setting"
+  ],
+  "adAndTelemetryPackages": [
+    "com.tianci.ad",
+    "com.coocaa.adservice",
+    "com.coocaa.push",
+    "com.tianci.screensaver",
+    "com.coocaa.analytics"
+  ],
+  "optionalBloatPackages": [
+    "com.coocaa.mall",
+    "com.coocaa.gamecenter",
+    "com.tianci.ota",
+    "com.hpplay.happyplay.aw"
+  ],
+  "idleBackgroundPackages": [],
+  "adCacheDirs": [
+    "/sdcard/ad",
+    "/sdcard/coocaa/ad",
+    "/sdcard/Android/data/com.tianci.ad",
+    "/sdcard/Android/data/com.hpplay.happyplay.aw"
+  ]
+}

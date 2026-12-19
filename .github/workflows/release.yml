@@ -26,8 +26,8 @@ jobs:
           zip -r "dist/Xiaomi-TV-Optimizer-${GITHUB_REF_NAME}.zip" \
             README.md README.en.md LICENSE CHANGELOG.md \
             apks/README.md tools/README.md \
-            scripts output \
-            -x "scripts/.last_tv_network.json" "output/cn_mainstream_tv.m3u" "output/tvbox/live.*" "output/tvbox/config.json"
+            profiles scripts output \
+            -x "scripts/.last_tv_network.json" "output/cn_mainstream_tv.m3u" "output/tvbox/live.*" "output/tvbox/config.json" "output/profile_draft_*.json"
           (cd dist && sha256sum *.zip > SHA256SUMS.txt)
 
       - name: Extract release notes from CHANGELOG.md

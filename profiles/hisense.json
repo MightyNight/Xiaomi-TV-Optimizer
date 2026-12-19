@@ -1,0 +1,43 @@
+{
+  "id": "hisense",
+  "displayName": "海信 / Vidda 智能电视 (JUUI)",
+  "priority": 2,
+  "matchManufacturers": ["hisense", "vidda", "jamdeo"],
+  "matchBrands": ["hisense", "vidda"],
+  "matchModelPrefixes": ["hisense", "vidda", "hz", "e3", "e5", "e7", "u7"],
+  "notes": "海信 / Vidda 电视安全去广告配置，仅作用于本机实际安装的广告、聚好看推送、购物与乐播冗余包，严禁停用系统信号源与设置。",
+  "stockLaunchers": [
+    "com.jamdeo.tv.vod",
+    "com.hisense.tv.launcher"
+  ],
+  "essentialWhitelist": [
+    "com.android.settings",
+    "com.android.systemui",
+    "com.jamdeo.tv.livetv",
+    "com.hisense.tv.input"
+  ],
+  "adAndTelemetryPackages": [
+    "com.hisense.adservice",
+    "com.hisense.tv.ad",
+    "com.jamdeo.tv.screensaver",
+    "com.hisense.hitv.hicloud.account",
+    "com.hisense.service.ad",
+    "com.hisense.tv.analytics"
+  ],
+  "optionalBloatPackages": [
+    "com.hisense.tv.gamecenter",
+    "com.hisense.tv.shopping",
+    "com.hisense.tv.ota",
+    "com.hpplay.happyplay.aw",
+    "com.hpplay.sdk.source"
+  ],
+  "idleBackgroundPackages": [
+    "com.jamdeo.tv.vod"
+  ],
+  "adCacheDirs": [
+    "/sdcard/ad",
+    "/sdcard/hisense/ad",
+    "/sdcard/Android/data/com.hisense.adservice",
+    "/sdcard/Android/data/com.hpplay.happyplay.aw"
+  ]
+}

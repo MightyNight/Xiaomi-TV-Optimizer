@@ -10,6 +10,7 @@ output/cn_mainstream_tv.m3u
 output/tvbox/live.m3u
 output/tvbox/live.txt
 output/tvbox/config.json
+output/profile_draft_*.json
 
 # Standard ignores
 node_modules/
