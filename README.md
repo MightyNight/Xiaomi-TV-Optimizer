@@ -31,7 +31,7 @@
   - 自动识别电视 CPU 架构（32 位 `armeabi-v7a` / 64 位 `arm64-v8a`），未安装 `mytv-android` 时自动从 GitHub Releases 下载匹配版本并安装；
   - 自动定位当前公网 IP 所在省市（也支持 `-City` / `-Province` 手动指定），清洗并生成 **高清央视 + 主流卫视 + 本地台** 极速列表；
   - 自动推送至电视 `/sdcard/tvbox/live.m3u` 与 `live.txt`，通过局域网接口自动配置 `mytv-android`（含台标与 EPG 节目单）并重载生效。
-- **🚀 小米优先 · 全品牌智能电视一键深度优化与去广告（`scripts/Manage-Smart-TV.bat` / `scripts/Manage-Xiaomi-TV.bat`）**
+- **🚀 小米优先 · 全品牌智能电视一键深度优化与去广告（`scripts/Manage-Smart-TV.bat`）**
   - 自动识别电视品牌与 Android 版本并加载 `profiles/*.json`（**小米/红米 MIUI TV / 澎湃 OS 优先深度适配**，内置海信/Vidda、TCL/雷鸟、创维/酷开及通用 Android TV 兜底）；
   - 交互式 **7 合 1 菜单**：**一键深度优化与彻底去广告（装开源全家桶 + 彻底关广告/遥测/推送 + 提速 + Aerial 无广告桌面）** / 原生洁净模式 / Aerial 桌面守护 / 仅关广告清缓存 / 一键流畅加速 / 仅装开源全家桶 / **100% 完全还原出厂状态**；
   - 新版小米电视（Android 7.0+）自动执行可逆 `pm disable-user --user 0` + `WAKE_LOCK ignore` + 强停，老旧 Android 6 自动无损降级；
@@ -98,7 +98,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-tv-live.ps1
 
 ### 3. 小米及全品牌电视一键深度优化、去广告与提速
 
-直接双击运行 **`scripts/Manage-Smart-TV.bat`**（或兼容入口 `scripts/Manage-Xiaomi-TV.bat`），脚本会自动识别品牌与 Android 版本并展示 7 合 1 菜单：
+直接双击运行 **`scripts/Manage-Smart-TV.bat`**，脚本会自动识别品牌与 Android 版本并展示 7 合 1 菜单：
 - **`[1]` 一键深度优化与彻底去广告（强烈推荐新电视 / 父母家新版小米电视首次使用）**：自动安装开源无广告全家桶（`Aerial TV` + `LiteCast` + Android 7+ 装 `FongMi/TV` / Android 6 装 `TVBoxOSC`）→ 启用 Aerial 守护与 ADB 常开 → 彻底停用所有命中的广告/遥测/推送/购物/乐播包 + 关动画提速 + 清缓存 → 经你遥控器实测 Aerial 正常后可选可逆停用原厂桌面；
 - **`[2]` 原生洁净模式**：保留原厂桌面与必要功能，彻底停用/强停广告与无关插件 + 清广告缓存；
 - **`[3]` Aerial 无广告桌面模式**：启用/修复 Aerial 桌面守护 + ADB 常开 + 清广告缓存；
@@ -152,7 +152,6 @@ Xiaomi-TV-Optimizer/
 │       └── config.example.json  # TVBoxOSC 本地合法配置示例模板
 ├── scripts/
 │   ├── Manage-Smart-TV.bat      # 【双击入口】全品牌（小米优先）一键深度优化、去广告与提速
-│   ├── Manage-Xiaomi-TV.bat     # 【兼容入口】同上，保留小米用户熟悉入口
 │   ├── Update-Live-TV.bat       # 【双击入口】智能电视直播一键部署与测速更新
 │   ├── tv-manage.ps1            # 跨品牌 Profile 驱动核心引擎（7 合 1 交互优化与 100% 回滚）
 │   ├── install-tv-suite.ps1     # 开源全家桶自动分流安装器（离线优先 + GitHub 按架构下载）
@@ -175,7 +174,7 @@ Xiaomi-TV-Optimizer/
 ## ❓ 常见问题 (FAQ)
 
 - **Q：为什么 Android 6.0.1 老款小米电视执行 `debloat.ps1` 时提示 `SecurityException`？**
-  - A：Android 6 非 root 的 `shell (uid=2000)` 权限不支持 `pm disable-user --user 0`。本工具箱坚持 **100% 可逆红线（绝不使用不可逆卸载）**，针对 Android 6 机型请直接使用 `Manage-Xiaomi-TV.bat` 中的 `[2]` Aerial 无广告桌面守护 + `[4]` 一键流畅加速（关闭动画 + `WAKE_LOCK ignore` + 强停广告进程），并配合路由器导入 `output/ad_domains.txt`，即可获得同等清爽流畅体验。
+  - A：Android 6 非 root 的 `shell (uid=2000)` 权限不支持 `pm disable-user --user 0`。本工具箱坚持 **100% 可逆红线（绝不使用不可逆卸载）**，针对 Android 6 机型请直接使用 `Manage-Smart-TV.bat` 中的 `[3]` Aerial 无广告桌面守护 + `[5]` 一键流畅加速（关闭动画 + `WAKE_LOCK ignore` + 强停广告进程），并配合路由器导入 `output/ad_domains.txt`，即可获得同等清爽流畅体验。
 - **Q：更换宽带或带去父母家（比如从移动换到联通/电信）能直接用吗？**
   - A：完全可以！带着文件夹到父母家连上同一 Wi-Fi 后，双击 `scripts/Update-Live-TV.bat`，脚本会自动识别新网段并提示填入父母家电视 IP，按父母家的宽带重新测速清洗最优秒开线路，并自动切换为父母所在城市的本地频道。
 - **Q：为什么有些央视高清源速度特别快？**
