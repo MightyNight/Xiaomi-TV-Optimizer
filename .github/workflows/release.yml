@@ -24,6 +24,7 @@ jobs:
         run: |
           mkdir -p dist
           zip -r "dist/Xiaomi-TV-Optimizer-${GITHUB_REF_NAME}.zip" \
+            Manage-Smart-TV.bat Update-Live-TV.bat \
             README.md README.en.md LICENSE CHANGELOG.md \
             apks/README.md tools/README.md \
             profiles scripts output \

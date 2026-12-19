@@ -19,7 +19,7 @@
   - 老旧 32 位电视（`armeabi-v7a`）：`mytv-android-tv-*-armeabi-v7a-sdk23-original.apk`
   - 较新 64 位电视（`arm64-v8a`）：`mytv-android-tv-*-arm64-v8a-sdk23-original.apk`
 - **适用系统**：Android 6.0+ (SDK 23+)
-- **备注**：**无需手动下载**！直接运行 `scripts/Update-Live-TV.bat` 时，若电视未安装，脚本会自动识别电视架构并从 GitHub Releases 拉取最新版安装，同时自动配置本地极速直播源、台标与 EPG 节目单。
+- **备注**：**无需手动下载**！直接双击根目录的 `Update-Live-TV.bat` 时，若电视未安装，脚本会自动识别电视架构并从 GitHub Releases 拉取最新版安装，同时自动配置本地极速直播源、台标与 EPG 节目单。
 
 ## 3. 老旧电视点播/直播兼容版：TVBoxOSC
 - **官方仓库**：https://github.com/j4Uq/TVBoxOSC

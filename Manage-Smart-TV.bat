@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0update-tv-live.ps1" %*
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\tv-manage.ps1" %*
 if errorlevel 1 goto :fail
 echo.
 pause
