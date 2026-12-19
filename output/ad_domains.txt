@@ -1,0 +1,53 @@
+# MiTV4-ANSM0 (Android 6.0.1 / 21.10.19.2849) 固件逆向提取广告、遥测与推送域名清单
+# 生成自 JADX 反编译: com.miui.systemAdSolution, com.mitv.tvhome, com.miui.tv.analytics,
+# com.xiaomi.statistic, com.mitv.screensaver, com.xiaomi.mibox.lockscreen,
+# com.mitv.cloudcontrol, com.xiaomi.mitv.tvpush.tvpushservice, com.xiaomi.mitv.tvmanager
+
+# === 核心广告引擎与 ADX ===
+api.ad.xiaomi.com
+sdkconfig.ad.xiaomi.com
+test.ad.xiaomi.com
+monitor-check.ad.xiaomi.com
+staging-monitor-check.ad.xiaomi.com
+adx.v.mitvos.com
+preview-adx.v.mitvos.com
+staging-adx.v.mitvos.com
+phsv.cn.miaozhen.com
+xiaomi-dtv.m.cn.miaozhen.com
+pagead2.googlesyndication.com
+www.googleadservices.com
+
+# === 行为统计、遥测、埋点与崩溃上报 ===
+mitv.tracking.miui.com
+data.mistat.xiaomi.com
+abtest.mistat.xiaomi.com
+test.data.mistat.xiaomi.srv
+stat.pandora.xiaomi.com
+gstat.ptmi.gitv.tv
+milog.bd.ottcn.com
+tracker.sns.ptqy.gitv.tv
+otheve.beacon.qq.com
+cdn.experiment.xiaomi.com
+app-measurement.com
+reports.crashlytics.com
+firebase-settings.crashlytics.com
+update.crashlytics.com
+
+# === 推送、云控、头屏、购物与静默更新 ===
+cchelper.tv.mi.com
+misc.cms.tv.xiaomi.srv
+cc.v.mitvos.com
+videodaily.ptmi.gitv.tv
+videodaily.pre.n.duokanbox.com
+videodaily.test.n.duokanbox.com
+shop.pandora.xiaomi.com
+tvmanager.sys.tv.mi.com
+tvmgr.pandora.xiaomi.com
+tvcustomize.v.mitvos.com
+de.pandora.xiaomi.com
+redirect.pandora.xiaomi.com
+upgrade.ptmi.gitv.tv
+appstore.upgrade.tv.xiaomi.srv
+otherupdate.cdn.pandora.xiaomi.com
+pwupdate.cdn.pandora.xiaomi.com
+upgradeapi.n.duokanbox.com

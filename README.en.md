@@ -1,0 +1,90 @@
+[中文](README.md) | **English**
+
+# SmartTV-Fresh-Toolkit
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Latest Release](https://img.shields.io/github/v/release/MightyNight/SmartTV-Fresh-Toolkit)](https://github.com/MightyNight/SmartTV-Fresh-Toolkit/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20TV-blue.svg)](#prerequisites)
+
+> A reversible debloating, ad-blocking, speed-boosting, and elder-friendly Live TV automation toolkit designed for **aging Smart TVs (1GB/2GB RAM) and Android TVs used by seniors**.
+
+---
+
+## 💡 Why This Project
+
+Older Smart TVs (such as 1GB RAM Xiaomi TVs running Android 6/7) and TVs set up for elderly family members often suffer from:
+1. **Heavy ads & sluggish UI**: Boot ads, screensaver popups, and background telemetry/shopping plugins slow down remote navigation.
+2. **Complex UI for seniors**: Stock launchers bury live TV behind subscription walls, making it hard for seniors to simply watch national and local news channels.
+3. **Broken public IPTV playlists**: Copying someone else's M3U playlist often results in buffering across different ISPs/regions and misses local city channels.
+
+**What makes this toolkit different**:
+- **100% Reversible & Brick-Safe**: Strictly avoids `pm uninstall` or `/system` modifications. Uses `pm disable-user --user 0` (with safe `appops WAKE_LOCK ignore` + force-stop fallback on non-root Android 6) paired with 1-to-1 rollback scripts.
+- **Auto-Geo Local Channel Matching**: Automatically detects your current ISP's province/city via public IP (without logging your IP), filters **HD CCTV + Provincial Satellite TV + Local City/Province Channels**, and runs 100-concurrency real video segment probes to keep only the fastest instant-play stream per channel.
+- **Zero-Binary Lightweight Repo**: No bloated APKs or executables in Git. Every recommended open-source TV app is documented with official GitHub Releases links and architecture notes, and missing ADB / `mytv-android` are downloaded automatically on demand.
+
+---
+
+## ✨ Key Features
+
+- **One-Click Live TV Deployment (`scripts/Update-Live-TV.bat`)**:
+  - Auto-detects LAN subnet and prompts for TV IP on first run or network switch (press Enter to reuse on the same subnet).
+  - Checks if `mytv-android` is installed on the TV; if missing, auto-downloads the exact architecture match (`armeabi-v7a` / `arm64-v8a`) from GitHub Releases and installs it via ADB.
+  - Auto-detects user's province/city (overrideable via `-City` / `-Province`), probes public IPv4/IPv6 streams with 100 concurrency, pushes `/sdcard/tvbox/live.m3u` & `live.txt`, and auto-configures `mytv-android` via its local API (`:10591`).
+- **Xiaomi TV Debloat, Launcher Guard & Speed Boost (`scripts/Manage-Xiaomi-TV.bat`)**:
+  - Interactive menu: Native Clean Mode, Aerial Launcher Guard, Ad Cache Cleanup, One-Click Performance Boost (zero animations + cache trim + `WAKE_LOCK ignore`), and Full Factory Rollback.
+  - Preserves HDMI inputs, Bluetooth remote, Settings, Wi-Fi, Voice Assistant, and native casting.
+- **Router-Level Ad-Block Lists (`output/ad_domains.txt` & `output/ad_rules.yaml`)**:
+  - 41 reverse-engineered Xiaomi TV ad & telemetry domains ready for AdGuard Home, OpenWrt, or Clash/Mihomo.
+
+---
+
+## 📦 Recommended Open-Source TV Apps (Official Links)
+
+No APKs are stored in this repository. Download from official GitHub Releases as needed (see [apks/README.md](apks/README.md) for detailed architecture notes):
+
+| Category | App | Official GitHub Releases | Compatibility & Notes |
+| :--- | :--- | :--- | :--- |
+| **Ad-Free Launcher** | **Aerial TV** | [pengchujin/aerial-tv](https://github.com/pengchujin/aerial-tv/releases) | Android 5.0+ (`aerial-standard.apk`). Clean large-icon UI ideal for seniors; supports boot guard & keep-ADB. |
+| **Live TV Player** | **mytv-android** | [mytv-android/mytv-android](https://github.com/mytv-android/mytv-android/releases) | Android 6.0+ (`armeabi-v7a` or `arm64-v8a` `original` APK). Auto-installed & auto-configured by `Update-Live-TV.bat`. |
+| **Legacy TV Media** | **TVBoxOSC** | [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC/releases) | Android 4.4+ (`java32` for legacy 32-bit TVs). Reads local `/sdcard/tvbox/` configs smoothly on 1GB RAM. |
+| **Modern TV Media** | **FongMi / TV** | [FongMi/TV](https://github.com/FongMi/TV/releases) | **Android 7.0+ (SDK 24+) only** (`leanback` build). Best modern experience for newer TVs. |
+| **Ad-Free Casting** | **LiteCast** | [Jaqennn/LiteCast](https://github.com/Jaqennn/LiteCast/releases) | Android 5.0+. Lightweight ad-free AirPlay & DLNA receiver. |
+| **ADB Tool** | **Platform-Tools** | [Google Official](https://developer.android.com/tools/releases/platform-tools) | Auto-downloaded by scripts to `tools/platform-tools/` if not found on your PC. |
+
+---
+
+## 🛠️ Prerequisites
+
+- Windows 10/11 with **[Node.js 18+](https://nodejs.org/)**.
+- PC and Smart TV connected to the **same LAN** (enabling IPv6 on your router is highly recommended for faster HD live streams).
+- **ADB Debugging** enabled in TV Developer Options.
+
+---
+
+## 🚀 Quick Start
+
+```bash
+git clone https://github.com/MightyNight/SmartTV-Fresh-Toolkit.git
+cd SmartTV-Fresh-Toolkit
+```
+
+1. **Deploy / Update Live TV (`mytv-android`)**: Double-click `scripts/Update-Live-TV.bat` (or pass `-City` / `-Province` to `scripts/update-tv-live.ps1`).
+2. **Manage / Speed-Boost Xiaomi TV**: Double-click `scripts/Manage-Xiaomi-TV.bat`.
+3. **Router Ad-Blocking**: Import `output/ad_domains.txt` or `output/ad_rules.yaml` into your router / DNS blocker.
+
+---
+
+## 🔄 Check for Updates
+
+```bash
+node scripts/check-update.mjs --force --verbose
+node scripts/check-update.mjs --apply
+```
+
+Set `DISABLE_UPDATE_CHECK=1` to disable automatic update notifications.
+
+---
+
+## ⚖️ Disclaimer & License
+
+This repository provides open-source automation scripts and public ad-domain blocklists only. It does **not** include or distribute any pirated VOD sources or copyrighted media. Licensed under the [MIT License](LICENSE).

@@ -1,0 +1,25 @@
+# Binaries & APKs (kept locally, referenced via official GitHub links in apks/README.md)
+apks/*.apk
+tools/platform-tools/
+tools/*.zip
+
+# Personal device snapshots & dynamic runtime outputs
+backup/
+scripts/.last_tv_network.json
+output/cn_mainstream_tv.m3u
+output/tvbox/live.m3u
+output/tvbox/live.txt
+output/tvbox/config.json
+
+# Standard ignores
+node_modules/
+.data/
+dist/
+*.log
+temp_*
+*.bak
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

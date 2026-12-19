@@ -1,0 +1,51 @@
+# MiTV4-ANSM0 广告/遥测/静默更新拦截规则 (Clash / Mihomo / OpenClash / 路由器 Rule-Provider 兼容格式)
+payload:
+  # === 核心广告引擎与 ADX ===
+  - DOMAIN,api.ad.xiaomi.com
+  - DOMAIN,sdkconfig.ad.xiaomi.com
+  - DOMAIN,test.ad.xiaomi.com
+  - DOMAIN,monitor-check.ad.xiaomi.com
+  - DOMAIN,staging-monitor-check.ad.xiaomi.com
+  - DOMAIN-SUFFIX,ad.xiaomi.com
+  - DOMAIN,adx.v.mitvos.com
+  - DOMAIN,preview-adx.v.mitvos.com
+  - DOMAIN,staging-adx.v.mitvos.com
+  - DOMAIN,phsv.cn.miaozhen.com
+  - DOMAIN,xiaomi-dtv.m.cn.miaozhen.com
+  - DOMAIN,pagead2.googlesyndication.com
+  - DOMAIN,www.googleadservices.com
+
+  # === 行为统计、遥测、埋点与崩溃上报 ===
+  - DOMAIN,mitv.tracking.miui.com
+  - DOMAIN,data.mistat.xiaomi.com
+  - DOMAIN,abtest.mistat.xiaomi.com
+  - DOMAIN,test.data.mistat.xiaomi.srv
+  - DOMAIN,stat.pandora.xiaomi.com
+  - DOMAIN,gstat.ptmi.gitv.tv
+  - DOMAIN,milog.bd.ottcn.com
+  - DOMAIN,tracker.sns.ptqy.gitv.tv
+  - DOMAIN,otheve.beacon.qq.com
+  - DOMAIN,cdn.experiment.xiaomi.com
+  - DOMAIN,app-measurement.com
+  - DOMAIN,reports.crashlytics.com
+  - DOMAIN,firebase-settings.crashlytics.com
+  - DOMAIN,update.crashlytics.com
+
+  # === 推送、云控、头屏、购物与静默更新 ===
+  - DOMAIN,cchelper.tv.mi.com
+  - DOMAIN,misc.cms.tv.xiaomi.srv
+  - DOMAIN,cc.v.mitvos.com
+  - DOMAIN,videodaily.ptmi.gitv.tv
+  - DOMAIN,videodaily.pre.n.duokanbox.com
+  - DOMAIN,videodaily.test.n.duokanbox.com
+  - DOMAIN,shop.pandora.xiaomi.com
+  - DOMAIN,tvmanager.sys.tv.mi.com
+  - DOMAIN,tvmgr.pandora.xiaomi.com
+  - DOMAIN,tvcustomize.v.mitvos.com
+  - DOMAIN,de.pandora.xiaomi.com
+  - DOMAIN,redirect.pandora.xiaomi.com
+  - DOMAIN,upgrade.ptmi.gitv.tv
+  - DOMAIN,appstore.upgrade.tv.xiaomi.srv
+  - DOMAIN,otherupdate.cdn.pandora.xiaomi.com
+  - DOMAIN,pwupdate.cdn.pandora.xiaomi.com
+  - DOMAIN,upgradeapi.n.duokanbox.com

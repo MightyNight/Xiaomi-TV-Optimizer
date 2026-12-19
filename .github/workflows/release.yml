@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Package toolkit archive
+        run: |
+          mkdir -p dist
+          zip -r "dist/SmartTV-Fresh-Toolkit-${GITHUB_REF_NAME}.zip" \
+            README.md README.en.md LICENSE CHANGELOG.md \
+            apks/README.md tools/README.md \
+            scripts output \
+            -x "scripts/.last_tv_network.json" "output/cn_mainstream_tv.m3u" "output/tvbox/live.*" "output/tvbox/config.json"
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+
+      - name: Extract release notes from CHANGELOG.md
+        id: changelog
+        run: |
+          node -e '
+            const fs = require("fs");
+            const tag = process.env.GITHUB_REF_NAME || "";
+            const norm = tag.replace(/^v/i, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            if (!fs.existsSync("CHANGELOG.md")) {
+              fs.writeFileSync("release-notes.md", `Release ${tag}\n`);
+              process.exit(0);
+            }
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            const re = new RegExp(`^##\\s+\\[?v?${norm}\\]?(?:\\s|\\(|$)`, "i");
+            let start = -1, end = lines.length;
+            for (let i = 0; i < lines.length; i++) {
+              if (start === -1 && re.test(lines[i])) start = i + 1;
+              else if (start !== -1 && /^##\s+/.test(lines[i])) { end = i; break; }
+            }
+            const body = start !== -1 ? lines.slice(start, end).join("\n").trim() : "";
+            fs.writeFileSync("release-notes.md", (body || `Release ${tag}`) + "\n");
+          '
+          if echo "${GITHUB_REF_NAME}" | grep -qiE -- '-(alpha|beta|rc)'; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          prerelease: ${{ steps.changelog.outputs.prerelease }}
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: false
