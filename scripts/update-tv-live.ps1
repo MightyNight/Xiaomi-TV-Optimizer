@@ -12,7 +12,9 @@ param(
     [string]$TvIp = '',
     [string]$City = '',
     [string]$Province = '',
-    [string]$WorkDir = ''
+    [string]$WorkDir = '',
+    [switch]$KeepDashboard,
+    [switch]$BootLaunch
 )
 
 $ErrorActionPreference = 'Continue'
@@ -143,6 +145,8 @@ if (Test-Path $targetTxt) {
 Start-Sleep -Seconds 5
 
 $sourceLabel = "本地极速优选源(${chCount}台)"
+$setStartupLive = if ($KeepDashboard) { 'false' } else { 'true' }
+$setBootLaunch = if ($BootLaunch) { 'true' } else { 'false' }
 $nodeUpdate = @"
 (async () => {
   const base = 'http://${TvIp}:10591';
@@ -167,13 +171,19 @@ $nodeUpdate = @"
   cfg.iptvSourceList = { value: [srcObj, ...existing] };
   cfg.iptvSourceCurrentIdx = 0;
   cfg.iptvChannelLogoProvider = 'https://live.fanmingming.cn/tv/{name|uppercase}.png';
+  if (${setStartupLive}) {
+    cfg.appStartupScreen = 'Live';
+  }
+  if (${setBootLaunch}) {
+    cfg.appBootLaunch = true;
+  }
   const r2 = await fetch(base + '/api/configs', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify(cfg),
     signal: AbortSignal.timeout(6000)
   });
-  console.log('    MYTV API 写入结果：HTTP ' + r2.status);
+  console.log('    MYTV API 写入结果：HTTP ' + r2.status + ' | appStartupScreen=' + cfg.appStartupScreen + ' | appBootLaunch=' + cfg.appBootLaunch);
 })();
 "@
 

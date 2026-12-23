@@ -42,6 +42,18 @@
 - **适用系统**：Android 5.0+
 - **备注**：零广告替代自带乐播投屏，支持苹果设备 AirPlay 屏幕镜像与主流视频 App 的 DLNA 投屏。建议在安装后将其加入电池优化白名单以随时待命。
 
+## 6. 全品牌通用免 Root 一键清理：TvCleaner（本仓库自研）
+- **源码目录**：`android-apps/tv-cleaner/`
+- **下载入口**：https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest（`TvCleaner.apk`）
+- **适用系统**：**Android 5.0+ (SDK 21+)**，32/64 位通用，全品牌安卓智能电视通用（免 Root）
+- **备注**：自动保护当前默认桌面、默认输入法、已启用无障碍服务及各大品牌核心/投屏/语音包。运行 `Manage-Smart-TV.bat` 全家桶安装时会自动拉取安装。
+
+## 7. 直播源自动刷新双栈助手：MytvLiveUpdater（本仓库自研）
+- **源码目录**：`android-apps/mytv-live-updater/`
+- **下载入口**：https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest（`MytvLiveUpdater.apk`）
+- **适用系统**：**Android 5.0+ (SDK 21+)**，32/64 位通用，免 Root，**IPv4 + IPv6 双栈**
+- **备注**：自动检测当前公网 IP 所在省市与 IPv6 连通性，支持可选 `/sdcard/tvbox/region.txt`（如 `成都,四川`）手动指定地区；测速后自动写入 `/sdcard/tvbox/live.m3u` 与 `live.txt` 并同步 `mytv-android`（默认 `appStartupScreen = "Live"`）。运行 `Manage-Smart-TV.bat` 时会自动安装并预授存储权限。
+
 ---
 
 ## 如何查看电视 CPU 架构与 Android 版本？

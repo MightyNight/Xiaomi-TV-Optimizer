@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.1.0 (2026-12-23)
+
+### 新增 (Added)
+- **全品牌通用免 Root「一键清理」电视 App（`android-apps/tv-cleaner/` → `TvCleaner.apk`）**：
+  - 兼容 **Android 5.0+（API 21+）** 所有安卓智能电视平台（32/64 位通用、零 Root 依赖），基于系统原生 `ActivityManager.killBackgroundProcesses()` 温和释放后台缓存进程并实时弹窗展示可用内存变化；
+  - 动态保护当前默认 HOME 桌面、当前输入法、已启用无障碍服务（如 Aerial 桌面守护/语音助手），并内置小米/红米、海信/Vidda、TCL/雷鸟、创维/酷开、Google TV、Aerial TV 与 LiteCast 等核心白名单，彻底避免误杀系统服务。
+- **自动刷新直播订阅源电视 App（`android-apps/mytv-live-updater/` → `MytvLiveUpdater.apk`）**：
+  - 兼容 **Android 5.0+（API 21+）**、免 Root、完整支持 **IPv4 + IPv6 双栈自动识别与直连测速**（含 5 个 IPv6 专属直播源），无 IPv6 环境下自动降级纯 IPv4；
+  - 自动根据当前宽带公网 IP 识别省市匹配本地台（亦支持 `/sdcard/tvbox/region.txt` 手动覆盖城市），对真实 HLS 分片测速并每台优选最快 3 条备用线路；
+  - 自动原子写入 `/sdcard/tvbox/live.m3u` 与 `live.txt`，若 `mytv-android` 正在运行则通过本机 `:10591` 接口实时同步配置并自动设默认直进直播画面；针对 Android 5/6 老旧系统内置 TLS 兼容及 ASCII `[OK]`/`[--]` 状态符号（杜绝缺字方框）。
+- **GitHub Actions 云端自动构建与附件发布**：`release.yml` 现会在打 `v*` 标签时自动编译签名 `TvCleaner.apk` 与 `MytvLiveUpdater.apk`，与工具箱 ZIP 及 `SHA256SUMS.txt` 一并发布至 Releases；仓库源码仍保持零二进制轻量结构。
+- **MYTV 默认开机直进直播频道（老人友好）**：
+  - `scripts/update-tv-live.ps1` 在推送配置时默认将 `appStartupScreen` 设为 `"Live"`（打开 MYTV 跳过首页卡片直接播放直播频道，遥控器上下键即可换台），可通过 `-KeepDashboard` 保留默认首页；
+  - 新增 `-BootLaunch` 可选参数，一键开启 `appBootLaunch = true`（支持开机自启直进直播）。
+
+### 优化 (Changed)
+- `scripts/install-tv-suite.ps1` 新增自动检查并安装 `TvCleaner.apk` 与 `MytvLiveUpdater.apk`（本地 `apks/` 优先，缺失自动从本仓库最新 GitHub Release 拉取并自动预授存储权限）。
+
 ## v2.0.0 (2026-12-20)
 
 ### 新增 (Added)

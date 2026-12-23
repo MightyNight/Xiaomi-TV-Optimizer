@@ -105,4 +105,15 @@ if ($DeviceInfo.Sdk -ge 24) {
         -LocalFilter 'TVBox*java32*.apk' -Repo 'j4Uq/TVBoxOSC' -AssetRegex 'java32\.apk$' | Out-Null
 }
 
-Write-Host "    [提示] 直播软件 mytv-android 与本地极速直播源请运行 scripts\Update-Live-TV.bat 一键自动部署！" -ForegroundColor Cyan
+# 4. 通用免 Root 电视小工具（一键清理 + MYTV 双栈直播源自动刷新，Android 5.0+）
+Install-GitHubApk -Name '一键清理 (通用免 Root)' -PackageName 'com.tvoptimizer.cleaner' `
+    -LocalFilter 'TvCleaner.apk' -Repo 'MightyNight/Xiaomi-TV-Optimizer' -AssetRegex '^TvCleaner\.apk$' | Out-Null
+
+$updOk = Install-GitHubApk -Name '更新直播源 (MYTV 双栈免 Root)' -PackageName 'com.tvoptimizer.mytvupdater' `
+    -LocalFilter 'MytvLiveUpdater.apk' -Repo 'MightyNight/Xiaomi-TV-Optimizer' -AssetRegex '^MytvLiveUpdater\.apk$'
+if ($updOk) {
+    & $Adb -s $Target shell pm grant com.tvoptimizer.mytvupdater android.permission.READ_EXTERNAL_STORAGE 2>&1 | Out-Null
+    & $Adb -s $Target shell pm grant com.tvoptimizer.mytvupdater android.permission.WRITE_EXTERNAL_STORAGE 2>&1 | Out-Null
+}
+
+Write-Host "    [提示] 直播软件 mytv-android 与本地极速直播源（默认直进直播频道）请运行 Update-Live-TV.bat 一键部署！" -ForegroundColor Cyan

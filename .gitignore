@@ -2,6 +2,9 @@
 apks/*.apk
 tools/platform-tools/
 tools/*.zip
+*.jks
+android-apps/.build/
+android-apps/out/
 
 # Personal device snapshots & dynamic runtime outputs
 backup/

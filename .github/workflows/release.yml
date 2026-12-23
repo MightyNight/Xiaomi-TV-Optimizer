@@ -20,6 +20,24 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build-tools and platform
+        run: |
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build universal Android TV APKs (TvCleaner & MytvLiveUpdater)
+        run: |
+          chmod +x android-apps/build-apks.sh
+          OUT_DIR="$GITHUB_WORKSPACE/dist" bash android-apps/build-apks.sh
+
       - name: Package toolkit archive
         run: |
           mkdir -p dist
@@ -27,9 +45,9 @@ jobs:
             Manage-Smart-TV.bat Update-Live-TV.bat \
             README.md README.en.md LICENSE CHANGELOG.md \
             apks/README.md tools/README.md \
-            profiles scripts output \
-            -x "scripts/.last_tv_network.json" "output/cn_mainstream_tv.m3u" "output/tvbox/live.*" "output/tvbox/config.json" "output/profile_draft_*.json"
-          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+            profiles scripts output android-apps \
+            -x "scripts/.last_tv_network.json" "output/cn_mainstream_tv.m3u" "output/tvbox/live.*" "output/tvbox/config.json" "output/profile_draft_*.json" "android-apps/.build/*" "android-apps/out/*" "android-apps/*.jks"
+          (cd dist && sha256sum *.zip *.apk > SHA256SUMS.txt)
 
       - name: Extract release notes from CHANGELOG.md
         id: changelog
@@ -65,5 +83,6 @@ jobs:
           prerelease: ${{ steps.changelog.outputs.prerelease }}
           files: |
             dist/*.zip
+            dist/*.apk
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: false

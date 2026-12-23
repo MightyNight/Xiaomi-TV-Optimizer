@@ -30,7 +30,11 @@
   - 自动检测本机局域网段，首次运行或带去父母家切换网络时自动提示填入电视 IP，同网段下次直接回车复用；
   - 自动识别电视 CPU 架构（32 位 `armeabi-v7a` / 64 位 `arm64-v8a`），未安装 `mytv-android` 时自动从 GitHub Releases 下载匹配版本并安装；
   - 自动定位当前公网 IP 所在省市（也支持 `-City` / `-Province` 手动指定），清洗并生成 **高清央视 + 主流卫视 + 本地台** 极速列表；
-  - 自动推送至电视 `/sdcard/tvbox/live.m3u` 与 `live.txt`，通过局域网接口自动配置 `mytv-android`（含台标与 EPG 节目单）并重载生效。
+  - 自动推送至电视 `/sdcard/tvbox/live.m3u` 与 `live.txt`，通过局域网接口自动配置 `mytv-android`（含台标与 EPG 节目单），并**默认设置为打开直进直播频道**（`appStartupScreen = "Live"`，可加 `-BootLaunch` 开启开机自启直进直播，或 `-KeepDashboard` 保留首页）。
+- **🧹 全平台通用免 Root「一键清理」&「自动刷新直播源」电视小工具（`android-apps/`）**
+  - **`TvCleaner.apk`（`com.tvoptimizer.cleaner`）**：适用于 **Android 5.0+ 全品牌安卓智能电视** 的免 Root 一键清理 App；动态保护当前默认桌面、输入法、已启用无障碍服务及各大品牌核心/投屏/语音包，遥控器一点释放后台缓存并显示可用内存变化；
+  - **`MytvLiveUpdater.apk`（`com.tvoptimizer.mytvupdater`）**：免 Root 电视端自动刷新直播订阅源 App；自动识别 **IPv4 / IPv6 双栈** 与当前省市本地台（可选 `/sdcard/tvbox/region.txt` 覆盖），直连测速优选最快 3 条线路并同步 `mytv-android` 与 `TVBoxOSC`；
+  - 两个 APK 均由 GitHub Actions 从 `android-apps/` 源码自动编译签名并附带 `SHA256SUMS.txt` 发布至 [Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest)，也可通过 `Manage-Smart-TV.bat` 一键自动下载安装。
 - **🚀 小米优先 · 全品牌智能电视一键深度优化与去广告（`Manage-Smart-TV.bat`）**
   - 自动识别电视品牌与 Android 版本并加载 `profiles/*.json`（**小米/红米 MIUI TV / 澎湃 OS 优先深度适配**，内置海信/Vidda、TCL/雷鸟、创维/酷开及通用 Android TV 兜底）；
   - 交互式 **7 合 1 菜单**：**一键深度优化与彻底去广告（装开源全家桶 + 彻底关广告/遥测/推送 + 提速 + Aerial 无广告桌面）** / 原生洁净模式 / Aerial 桌面守护 / 仅关广告清缓存 / 一键流畅加速 / 仅装开源全家桶 / **100% 完全还原出厂状态**；
@@ -53,6 +57,8 @@
 | **老旧电视点播/直播** | **TVBoxOSC** | [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC/releases) | Android 4.4+ / 5.0+ / 6.0+（老旧 32 位电视选 `java32` 版） | 极佳的旧系统兼容性（`minSdk 19`），1GB 内存老电视流畅运行；支持读取本地 `/sdcard/tvbox/` 直播配置 |
 | **高版本电视影视** | **FongMi / TV (影视)** | [FongMi/TV](https://github.com/FongMi/TV/releases) | **仅限 Android 7.0+ (SDK 24+)**，选 `leanback` + 对应架构版 | 现代 TV 端体验最好、维护最活跃的点播+直播开源客户端（Android 6 老电视请改用 TVBoxOSC） |
 | **轻量无广告投屏** | **LiteCast** | [Jaqennn/LiteCast](https://github.com/Jaqennn/LiteCast/releases) | Android 5.0+（通用版） | 零广告替代乐播投屏，支持 iPhone/iPad AirPlay 镜像与手机视频 App DLNA 投屏 |
+| **通用免 Root 一键清理** | **TvCleaner**（本仓库源码） | [本仓库 Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | **Android 5.0+ 全品牌通用（免 Root）** | 动态保护桌面/输入法/无障碍服务/投屏/语音，一点温和释放后台内存 |
+| **直播源自动刷新工具** | **MytvLiveUpdater**（本仓库源码） | [本仓库 Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | **Android 5.0+ 通用（免 Root，双栈 IPv4/IPv6）** | 自动定位省市与 IPv6、直连测速优选 3 线并同步 `mytv-android`（默认直进直播） |
 | **ADB 调试工具** | **Android Platform-Tools** | [Google 官方下载](https://developer.android.com/tools/releases/platform-tools) | Windows / macOS / Linux | **无需手动折腾**：首次运行本仓库脚本若未检测到 ADB，会自动询问一键下载解压至 `tools/platform-tools/` |
 
 > **老人电视极简组合建议**：
@@ -93,7 +99,11 @@ cd Xiaomi-TV-Optimizer
 **进阶：手动指定城市（例如在异地提前帮父母家生成清单）**
 
 ```powershell
+# 异地提前帮父母家生成清单
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-tv-live.ps1 -City "成都" -Province "四川"
+
+# 同时开启 MYTV 开机自启 + 打开直进直播频道（老人最省心）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-tv-live.ps1 -BootLaunch
 ```
 
 ### 3. 小米及全品牌电视一键深度优化、去广告与提速
