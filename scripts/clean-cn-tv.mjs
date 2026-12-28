@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import dns from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -306,8 +307,37 @@ async function fetchWithTimeout(url, timeoutMs) {
   }
 }
 
+const LITERAL_IPV6_RE = /^https?:\/\/\[/i;
+
+function isIpv6LiteralUrl(url) {
+  return LITERAL_IPV6_RE.test(url);
+}
+
+const hostV6Cache = new Map();
+async function isIpv6Url(url) {
+  if (isIpv6LiteralUrl(url)) return true;
+  let host = '';
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return false;
+  }
+  if (!host || /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
+  if (host.includes(':')) return true;
+  if (hostV6Cache.has(host)) return hostV6Cache.get(host);
+  let hasAaaa = false;
+  try {
+    const addrs = await dns.resolve6(host);
+    hasAaaa = Array.isArray(addrs) && addrs.length > 0;
+  } catch {
+    hasAaaa = false;
+  }
+  hostV6Cache.set(host, hasAaaa);
+  return hasAaaa;
+}
+
 // 深度检测：不仅是 m3u8 200，还会真正拉取首个分片(.ts/子m3u8)确认能吐出真实视频流
-async function deepProbe(entry) {
+async function deepProbe(entry, hasIpv6) {
   const start = Date.now();
   try {
     const { res, timer } = await fetchWithTimeout(entry.url, 2500);
@@ -315,6 +345,7 @@ async function deepProbe(entry) {
     const ct = (res.headers.get('content-type') || '').toLowerCase();
     if (ct.includes('text/html')) { clearTimeout(timer); return null; }
 
+    let isV6 = isIpv6LiteralUrl(res.url || entry.url);
     if (ct.includes('mpegurl') || entry.url.toLowerCase().includes('.m3u8')) {
       const text = await res.text();
       clearTimeout(timer);
@@ -324,9 +355,11 @@ async function deepProbe(entry) {
       if (!segLine) return null;
       let segUrl;
       try { segUrl = new URL(segLine, res.url).toString(); } catch { return null; }
+      if (!hasIpv6 && isIpv6LiteralUrl(segUrl)) return null;
 
       const { res: segRes, timer: segTimer } = await fetchWithTimeout(segUrl, 2000);
       if (!segRes.ok) { clearTimeout(segTimer); return null; }
+      if (!isV6 && isIpv6LiteralUrl(segRes.url || segUrl)) isV6 = true;
       const reader = segRes.body?.getReader();
       let gotBytes = 0;
       if (reader) {
@@ -336,7 +369,10 @@ async function deepProbe(entry) {
       }
       clearTimeout(segTimer);
       if (gotBytes < 16) return null;
-      return { ...entry, ms: Date.now() - start };
+      if (hasIpv6 && !isV6) {
+        isV6 = await isIpv6Url(entry.url);
+      }
+      return { ...entry, ms: Date.now() - start, isIpv6 };
     } else {
       const reader = res.body?.getReader();
       let gotBytes = 0;
@@ -350,7 +386,10 @@ async function deepProbe(entry) {
       }
       clearTimeout(timer);
       if (gotBytes < 1024) return null;
-      return { ...entry, ms: Date.now() - start };
+      if (hasIpv6 && !isV6) {
+        isV6 = await isIpv6Url(entry.url);
+      }
+      return { ...entry, ms: Date.now() - start, isIpv6 };
     }
   } catch {
     return null;
@@ -389,12 +428,16 @@ async function main() {
   console.log(`LOCAL_IPV6_DETECTED=${hasIpv6}`);
   console.log(`AUTO_REGION_DETECTED: province=${geo.province || '未知'}, city=${geo.city || '未知'} (source=${geo.source}, group="${localGroupName}")`);
 
+  const maxPerChannel = Math.max(1, parseInt(getArg('--max-per-channel', '3'), 10) || 3);
+
   // 3. 并发拉取公开源并按「央视 + 省级卫视 + 自动本地台」筛选（8 秒超时）
+  // 无公网 IPv6 时自动跳过 IPv6 专属源与字面 IPv6 地址
+  const activeSources = SOURCES.filter((s) => hasIpv6 || !/-v6$/i.test(s.tag));
   const seenUrl = new Set();
   const candidates = [];
 
   const fetchResults = await Promise.allSettled(
-    SOURCES.map(async (src) => {
+    activeSources.map(async (src) => {
       const res = await fetch(src.url, { signal: AbortSignal.timeout(8000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const txt = await res.text();
@@ -404,7 +447,7 @@ async function main() {
 
   for (let i = 0; i < fetchResults.length; i++) {
     const r = fetchResults[i];
-    const src = SOURCES[i];
+    const src = activeSources[i];
     if (r.status !== 'fulfilled') {
       console.log(`FETCH_ERR ${src.tag}: ${r.reason?.message || 'failed'}`);
       continue;
@@ -412,7 +455,7 @@ async function main() {
     const parsed = parseM3U(r.value.txt, src.tag, classify);
     let added = 0;
     for (const e of parsed) {
-      if (!hasIpv6 && /^https?:\/\/\[/i.test(e.url)) continue;
+      if (!hasIpv6 && isIpv6LiteralUrl(e.url)) continue;
       if (!seenUrl.has(e.url)) {
         seenUrl.add(e.url);
         candidates.push(e);
@@ -422,21 +465,24 @@ async function main() {
     console.log(`FETCH_OK ${src.tag}: matched=${parsed.length}, added=${added}`);
   }
 
-  // 每频道最多保留前 18 条候选，100 并发确保 20~40 秒内测完
+  // 每频道最多保留前 24 条候选（若开启 IPv6，优先让 IPv6 候选入池），100 并发确保 20~40 秒内测完
+  if (hasIpv6) {
+    candidates.sort((a, b) => (isIpv6LiteralUrl(b.url) ? 1 : 0) - (isIpv6LiteralUrl(a.url) ? 1 : 0));
+  }
   const perNameCap = new Map();
   const capped = [];
   for (const c of candidates) {
     const cnt = perNameCap.get(c.normName) || 0;
-    if (cnt < 18) {
+    if (cnt < 24) {
       perNameCap.set(c.normName, cnt + 1);
       capped.push(c);
     }
   }
-  console.log(`TOTAL_CANDIDATES=${capped.length} (from ${candidates.length}, probing with 100x concurrency...)`);
-  const alive = await runPool(capped, 100, deepProbe);
+  console.log(`TOTAL_CANDIDATES=${capped.length} (from ${candidates.length}, probing with 100x concurrency, ipv6First=${hasIpv6}, maxPerChannel=${maxPerChannel})...`);
+  const alive = await runPool(capped, 100, (entry) => deepProbe(entry, hasIpv6));
   console.log(`DEEP_VERIFIED_ALIVE=${alive.length}`);
 
-  // 4. 严格去重：每台仅保留当前宽带实测延迟最低的 1 条秒开线路
+  // 4. 按频道分组：同时保留 IPv4 与 IPv6，有公网 IPv6 时「IPv6 线路优先 → 再按实测延迟」，每台保留最快 maxPerChannel 条
   const byName = new Map();
   for (const ch of alive) {
     if (!byName.has(ch.normName)) byName.set(ch.normName, []);
@@ -444,12 +490,36 @@ async function main() {
   }
 
   const finalEntries = [];
+  let totalV6Links = 0;
   for (const [, list] of byName.entries()) {
-    list.sort((a, b) => a.ms - b.ms);
-    finalEntries.push(list[0]);
+    list.sort((a, b) => {
+      if (hasIpv6) {
+        const v6Diff = (b.isIpv6 ? 1 : 0) - (a.isIpv6 ? 1 : 0);
+        if (v6Diff !== 0) return v6Diff;
+      }
+      return a.ms - b.ms;
+    });
+    const picked = new Set();
+    let kept = 0;
+    for (const item of list) {
+      if (picked.has(item.url)) continue;
+      picked.add(item.url);
+      finalEntries.push(item);
+      if (item.isIpv6) totalV6Links++;
+      kept++;
+      if (kept >= maxPerChannel) break;
+    }
   }
 
-  finalEntries.sort((a, b) => a.sortKey - b.sortKey || a.ms - b.ms);
+  finalEntries.sort((a, b) => {
+    if (a.sortKey !== b.sortKey) return a.sortKey - b.sortKey;
+    if (a.normName !== b.normName) return a.normName.localeCompare(b.normName, 'zh-CN');
+    if (hasIpv6) {
+      const v6Diff = (b.isIpv6 ? 1 : 0) - (a.isIpv6 ? 1 : 0);
+      if (v6Diff !== 0) return v6Diff;
+    }
+    return a.ms - b.ms;
+  });
 
   const outLines = ['#EXTM3U x-tvg-url="https://live.fanmingming.cn/e.xml"'];
   for (const ch of finalEntries) {
@@ -467,10 +537,10 @@ async function main() {
   const wsCount = [...byName.values()].filter((v) => v[0].group === '省级卫视').length;
   const localCount = [...byName.values()].filter((v) => v[0].group === localGroupName).length;
 
-  console.log(`FINAL_SUMMARY: unique_channels=${uniqueChannels.length} (央视=${cctvCount}, 卫视=${wsCount}, ${localGroupName}=${localCount})`);
+  console.log(`FINAL_SUMMARY: unique_channels=${uniqueChannels.length}, total_links=${finalEntries.length}, ipv6_links=${totalV6Links} (央视=${cctvCount}, 卫视=${wsCount}, ${localGroupName}=${localCount})`);
   console.log('SAMPLE_FASTEST_10:');
   for (const ch of finalEntries.slice(0, 10)) {
-    console.log(`  [${ch.ms}ms] [${ch.group}] ${ch.normName} (${ch.sourceTag})`);
+    console.log(`  [${ch.isIpv6 ? 'IPv6' : 'IPv4'} ${ch.ms}ms] [${ch.group}] ${ch.normName} (${ch.sourceTag})`);
   }
 }
 

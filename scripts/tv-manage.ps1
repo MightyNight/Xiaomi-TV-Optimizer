@@ -1,14 +1,14 @@
 ﻿<#
 .SYNOPSIS
-    Xiaomi-TV-Optimizer v2.0 | 跨品牌智能电视一键去广告、流畅提速与开源全家桶优化工具（小米优先）
+    Xiaomi-TV-Optimizer v2.2 | 跨品牌智能电视一键去广告、流畅提速与开源全家桶优化工具（小米优先）
 .DESCRIPTION
     自动识别电视品牌并加载 profiles\*.json（小米/红米优先深度适配，自动覆盖海信/TCL/创维与通用 Android TV）：
-      - [1] full-optimize : 一键深度优化与彻底去广告（装开源全家桶 + 彻底关广告/遥测/推送 + 关动画提速 + 启 Aerial 无广告桌面）
+      - [1] full-optimize : 一键深度优化与彻底去广告（装最新全家桶 + 彻底关广告/遥测/推送 + 关动画提速 + 启 Aerial 无广告桌面）
       - [2] native-clean  : 原生洁净模式（保留原厂桌面与必要功能，彻底停用/强停广告与无关插件 + 清广告缓存）
       - [3] aerial        : Aerial 无广告桌面模式（启用/修复 Aerial 桌面守护 + ADB 常开 + 清广告缓存）
       - [4] clean-ads     : 仅彻底关闭广告与清缓存（不切换桌面）
       - [5] boost         : 一键流畅加速（关动画 + 清系统缓存 + 强停冗余后台 + 禁广告唤醒）
-      - [6] install-suite : 仅安装/补齐开源无广告全家桶（Aerial TV + LiteCast + FongMi/TV 或 TVBoxOSC）
+      - [6] install-suite : 仅安装/更新最新开源无广告全家桶（Aerial + LiteCast + MYTV + TVBoxOSC + SmartTube + 可选 FlClash）
       - [7] full-rollback : 100% 可逆完全还原出厂状态（关闭 Aerial 守护 + 一键恢复全部系统包）
 #>
 param(
@@ -30,7 +30,7 @@ $UpdateCheckScript = Join-Path $PSScriptRoot 'check-update.mjs'
 $InstallSuiteScript = Join-Path $PSScriptRoot 'install-tv-suite.ps1'
 
 Write-Host "====================================================================" -ForegroundColor Cyan
-Write-Host "  Xiaomi-TV-Optimizer v2.0 | 跨品牌智能电视深度去广告与提速工具" -ForegroundColor Cyan
+Write-Host "  Xiaomi-TV-Optimizer v2.2 | 跨品牌智能电视深度去广告与提速工具" -ForegroundColor Cyan
 Write-Host "  （小米/红米优先深度适配 · 自动兼容海信/TCL/创维/通用 Android TV）" -ForegroundColor Gray
 Write-Host "====================================================================" -ForegroundColor Cyan
 
@@ -236,7 +236,7 @@ if ($Mode -eq 'menu') {
     Write-Host "  [3] Aerial 无广告桌面模式（启用/修复 Aerial 桌面守护 + ADB 常开 + 清广告缓存）"
     Write-Host "  [4] 仅彻底关闭广告与清缓存（不切换桌面）"
     Write-Host "  [5] 一键流畅加速（关动画 + 清系统缓存 + 强停冗余后台 + 禁广告唤醒）"
-    Write-Host "  [6] 仅安装/更新开源无广告全家桶（Aerial + LiteCast + FongMi/TV 或 TVBoxOSC）"
+    Write-Host "  [6] 仅安装/更新最新开源全家桶（Aerial + LiteCast + MYTV + TVBoxOSC + SmartTube + 可选 FlClash）"
     Write-Host "  [7] 100% 完全还原出厂状态（关闭 Aerial 守护 + 恢复全部系统组件与动画）"
     Write-Host "  [0] 退出"
     $choice = (Read-Host "`n请输入数字 [0-7]").Trim()

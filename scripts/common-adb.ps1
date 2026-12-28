@@ -158,15 +158,74 @@ function Connect-TvAdb {
     $abi = ((& $Adb -s $Target shell getprop ro.product.cpu.abi 2>&1) -join '').Trim()
     $sdkStr = ((& $Adb -s $Target shell getprop ro.build.version.sdk 2>&1) -join '').Trim()
     $sdk = 0; [int]::TryParse($sdkStr, [ref]$sdk) | Out-Null
+    $platform = ((& $Adb -s $Target shell getprop ro.board.platform 2>&1) -join '').Trim()
+    $hardware = ((& $Adb -s $Target shell getprop ro.hardware 2>&1) -join '').Trim()
+    $memKbStr = ((& $Adb -s $Target shell "grep MemTotal /proc/meminfo" 2>&1) -join '').Trim()
+    $memMb = 0
+    if ($memKbStr -match '(\d+)') {
+        $memMb = [int][Math]::Round([double]$Matches[1] / 1024)
+    }
+    $isAmlogic = ($platform -match 'amlogic|meson|s905|t972|t982' -or $hardware -match 'amlogic|meson')
+    $tier = if ($memMb -gt 0 -and $memMb -le 1536 -or $sdk -le 23) { 'low' } elseif ($memMb -ge 2560 -and $sdk -ge 28) { 'high' } else { 'mid' }
 
-    Write-Host "    已连接：$model | 品牌：$manufacturer/$brand | 架构：$abi | Android SDK $sdk" -ForegroundColor Green
+    Write-Host "    已连接：$model | 品牌：$manufacturer/$brand | 架构：$abi | SDK $sdk | 内存：${memMb}MB | 平台：$platform ($tier 档)" -ForegroundColor Green
     return [PSCustomObject]@{
         Model        = $model
         Manufacturer = $manufacturer
         Brand        = $brand
         Abi          = $abi
         Sdk          = $sdk
+        Platform     = $platform
+        Hardware     = $hardware
+        MemTotalMb   = $memMb
+        IsAmlogic    = $isAmlogic
+        Tier         = $tier
     }
+}
+
+function Get-InstalledAppVersion {
+    param(
+        [string]$Adb,
+        [string]$Target,
+        [string]$PackageName
+    )
+    $pathOut = ((& $Adb -s $Target shell pm path $PackageName 2>&1) -join '').Trim()
+    if ($pathOut -notmatch 'package:') { return $null }
+    $dump = (& $Adb -s $Target shell "dumpsys package $PackageName | grep versionName" 2>&1) -join "`n"
+    if ($dump -match 'versionName=([^\s]+)') {
+        return $Matches[1].Trim()
+    }
+    return ''
+}
+
+function Normalize-VersionTokens {
+    param([string]$Ver)
+    if ([string]::IsNullOrWhiteSpace($Ver)) { return @() }
+    $clean = $Ver.Trim() -replace '^[vV]', '' -replace '[a-zA-Z]+$', '' -replace '^[^0-9]+', ''
+    $parts = [regex]::Matches($clean, '\d+') | ForEach-Object { [int64]$_.Value }
+    return @($parts)
+}
+
+function Test-IsRemoteVersionNewer {
+    param(
+        [string]$InstalledVer,
+        [string]$RemoteTag
+    )
+    if ([string]::IsNullOrWhiteSpace($RemoteTag)) { return $false }
+    if ([string]::IsNullOrWhiteSpace($InstalledVer)) { return $true }
+    $a = Normalize-VersionTokens $InstalledVer
+    $b = Normalize-VersionTokens $RemoteTag
+    if ($a.Count -eq 0 -or $b.Count -eq 0) {
+        return ($InstalledVer.Trim().ToLower() -ne ($RemoteTag.Trim() -replace '^[vV]', '').ToLower())
+    }
+    $len = [Math]::Max($a.Count, $b.Count)
+    for ($i = 0; $i -lt $len; $i++) {
+        $av = if ($i -lt $a.Count) { $a[$i] } else { 0 }
+        $bv = if ($i -lt $b.Count) { $b[$i] } else { 0 }
+        if ($bv -gt $av) { return $true }
+        if ($bv -lt $av) { return $false }
+    }
+    return $false
 }
 
 function Resolve-TvProfile {

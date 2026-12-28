@@ -73,11 +73,12 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
 /**
- * Universal non-root Live TV playlist updater for mytv-android & TVBoxOSC (Android 5.0+, API 21+).
- * - Auto-detects global IPv4 / IPv6 dual-stack capability.
+ * Universal non-root Live TV playlist updater for mytv-android (Android 5.0+, API 21+).
+ * - Auto-detects global IPv4 / IPv6 dual-stack capability (skips IPv6 sources when unavailable).
  * - Auto-detects current ISP province & city via public IP (optional override: /sdcard/tvbox/region.txt).
- * - Probes real HLS segments / streams directly (Proxy.NO_PROXY) and keeps up to 3 fastest routes.
- * - Writes /sdcard/tvbox/live.m3u + live.txt and syncs mytv-android local API (:10591) with Live startup.
+ * - Probes real HLS segments / streams directly (Proxy.NO_PROXY), prioritizes IPv6 lines first,
+ *   and keeps up to 3 fastest routes per channel (IPv6 primary + IPv4 fallback).
+ * - Writes /sdcard/tvbox/live.m3u only and syncs mytv-android local API (:10591) with smooth-first presets.
  */
 public class MainActivity extends Activity {
     private static final int REQ_STORAGE = 1001;
@@ -384,7 +385,7 @@ public class MainActivity extends Activity {
         root.addView(titleText);
 
         subtitleText = new TextView(this);
-        subtitleText.setText("自动识别所在省市 · 央视 + 省级卫视 + 本地频道 · 同步 MYTV / TVBox");
+        subtitleText.setText("自动识别所在省市 · 央视 + 省级卫视 + 本地频道 · 仅配置 MYTV（IPv6 优先）");
         subtitleText.setTextColor(Color.parseColor("#9EB3D1"));
         subtitleText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
@@ -660,7 +661,7 @@ public class MainActivity extends Activity {
 
             ui.post(() -> {
                 titleText.setText("MYTV 直播源测速更新 · " + netMode);
-                subtitleText.setText("央视 + 省级卫视 + " + geo.groupName + " · 每台优选最快 3 条线路（免 Root）");
+                subtitleText.setText("央视 + 省级卫视 + " + geo.groupName + " · " + (hasIpv6 ? "IPv6 优先 / " : "") + "每台最多 3 条线路");
             });
 
             List<Object[]> activeSources = new ArrayList<>();
@@ -718,6 +719,15 @@ public class MainActivity extends Activity {
 
             if (cancelled) return;
 
+            if (hasIpv6) {
+                Collections.sort(allCandidates, new Comparator<Entry>() {
+                    @Override
+                    public int compare(Entry a, Entry b) {
+                        return Integer.compare(b.isIpv6Literal ? 1 : 0, a.isIpv6Literal ? 1 : 0);
+                    }
+                });
+            }
+
             Map<String, Integer> capMap = new HashMap<>();
             List<Entry> capped = new ArrayList<>();
             for (Entry e : allCandidates) {
@@ -741,6 +751,7 @@ public class MainActivity extends Activity {
             final AtomicInteger aliveV6 = new AtomicInteger(0);
             final int totalCand = capped.size();
             final Map<String, Boolean> hostIpv4Cache = new ConcurrentHashMap<>();
+            final Map<String, Boolean> hostIpv6Cache = new ConcurrentHashMap<>();
 
             ExecutorService probePool = Executors.newFixedThreadPool(PROBE_THREADS);
             CountDownLatch probeLatch = new CountDownLatch(totalCand);
@@ -751,6 +762,9 @@ public class MainActivity extends Activity {
                         long ms = deepProbeDualStack(e.url, hasIpv6, hostIpv4Cache);
                         if (ms > 0) {
                             e.ms = ms;
+                            if (hasIpv6 && !e.isIpv6Literal) {
+                                e.isIpv6Literal = hasIpv6Host(e.url, hostIpv6Cache);
+                            }
                             alive.add(e);
                             if (e.isIpv6Literal) {
                                 aliveV6.incrementAndGet();
@@ -794,6 +808,10 @@ public class MainActivity extends Activity {
                 Collections.sort(list, new Comparator<Entry>() {
                     @Override
                     public int compare(Entry a, Entry b) {
+                        if (hasIpv6) {
+                            int v6Diff = Integer.compare(b.isIpv6Literal ? 1 : 0, a.isIpv6Literal ? 1 : 0);
+                            if (v6Diff != 0) return v6Diff;
+                        }
                         return Long.compare(a.ms, b.ms);
                     }
                 });
@@ -810,7 +828,6 @@ public class MainActivity extends Activity {
             StringBuilder m3u = new StringBuilder();
             m3u.append("#EXTM3U x-tvg-url=\"").append(EPG_URL).append("\"\n");
 
-            Map<String, List<String>> txtGroups = new LinkedHashMap<>();
             int uniqueCh = 0;
             int totalLinks = 0;
             int cctv = 0, ws = 0, local = 0, multi = 0, finalV6 = 0;
@@ -830,12 +847,6 @@ public class MainActivity extends Activity {
                                 .append("\" group-title=\"").append(safeGroup)
                                 .append("\",").append(safeName).append('\n');
                         m3u.append(item.url.trim()).append('\n');
-                        List<String> lines = txtGroups.get(safeGroup);
-                        if (lines == null) {
-                            lines = new ArrayList<>();
-                            txtGroups.put(safeGroup, lines);
-                        }
-                        lines.add(safeName + "," + item.url.trim());
                         if (item.isIpv6Literal) finalV6++;
                         totalLinks++;
                         kept++;
@@ -851,15 +862,7 @@ public class MainActivity extends Activity {
                 }
             }
 
-            StringBuilder txt = new StringBuilder();
-            for (Map.Entry<String, List<String>> ge : txtGroups.entrySet()) {
-                txt.append(ge.getKey()).append(",#genre#\n");
-                for (String ln : ge.getValue()) {
-                    txt.append(ln).append('\n');
-                }
-            }
-
-            setStatus("3/3 正在写入 /sdcard/tvbox/ 并同步 MYTV...", uniqueCh + " 台 / " + totalLinks + " 线", 92);
+            setStatus("3/3 正在写入 /sdcard/tvbox/live.m3u 并同步 MYTV...", uniqueCh + " 台 / " + totalLinks + " 线", 92);
             File tvboxDir = new File(Environment.getExternalStorageDirectory(), "tvbox");
             if (!tvboxDir.exists()) {
                 //noinspection ResultOfMethodCallIgnored
@@ -868,9 +871,7 @@ public class MainActivity extends Activity {
 
             File m3uFile = new File(tvboxDir, "live.m3u");
             writeAtomicUtf8(m3uFile, m3u.toString());
-            File txtFile = new File(tvboxDir, "live.txt");
-            writeAtomicUtf8(txtFile, txt.toString());
-            appendLog("[OK] 已写入 " + m3uFile.getAbsolutePath() + " 与 live.txt");
+            appendLog("[OK] 已写入 " + m3uFile.getAbsolutePath() + "（仅配置 MYTV）");
 
             boolean apiSynced = trySyncMytvApi(uniqueCh, m3uFile.getAbsolutePath());
             if (apiSynced) {
@@ -975,7 +976,18 @@ public class MainActivity extends Activity {
             newWrap.put("value", newArr);
             cfg.put("iptvSourceList", newWrap);
             cfg.put("iptvSourceCurrentIdx", 0);
+            cfg.put("iptvSourceCacheTime", 0);
+            cfg.put("iptvSimilarChannelMerge", true);
             cfg.put("iptvChannelLogoProvider", LOGO_PROVIDER);
+            cfg.put("appAgreementAgreed", true);
+            cfg.put("globalVideoPlayerCore", "MEDIA3");
+            cfg.put("videoPlayerRenderMode", "SURFACE_VIEW");
+            cfg.put("videoPlayerStopPreviousMediaItem", true);
+            cfg.put("uiShowChannelPreview", false);
+            cfg.put("uiListAnimation", false);
+            cfg.put("videoPlayerLoadTimeout", 8000);
+            cfg.put("networkRetryCount", 4);
+            cfg.put("networkRetryInterval", 800);
             // Default to launching straight into live playback (elder-friendly)
             cfg.put("appStartupScreen", "Live");
 
@@ -1055,6 +1067,31 @@ public class MainActivity extends Activity {
             h.setSSLSocketFactory(trustAllSsl);
             h.setHostnameVerifier(trustAllHost);
         }
+    }
+
+    private boolean hasIpv6Host(String urlStr, Map<String, Boolean> cache) {
+        if (LITERAL_IPV6.matcher(urlStr).find()) return true;
+        String host;
+        try {
+            host = new URL(urlStr).getHost();
+        } catch (Throwable e) {
+            return false;
+        }
+        if (host == null || host.isEmpty()) return false;
+        if (host.indexOf(':') >= 0) return true;
+        Boolean cached = cache.get(host);
+        if (cached != null) return cached;
+        boolean ok = false;
+        try {
+            for (InetAddress addr : InetAddress.getAllByName(host)) {
+                if (addr instanceof Inet6Address && !addr.isLoopbackAddress() && !addr.isLinkLocalAddress()) {
+                    ok = true;
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {}
+        cache.put(host, ok);
+        return ok;
     }
 
     private boolean hasIpv4Host(String urlStr, Map<String, Boolean> cache) {

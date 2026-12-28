@@ -28,18 +28,18 @@
 
 - **📺 智能电视直播一键部署（`Update-Live-TV.bat`）**
   - 自动检测本机局域网段，首次运行或带去父母家切换网络时自动提示填入电视 IP，同网段下次直接回车复用；
-  - 自动识别电视 CPU 架构（32 位 `armeabi-v7a` / 64 位 `arm64-v8a`），未安装 `mytv-android` 时自动从 GitHub Releases 下载匹配版本并安装；
-  - 自动定位当前公网 IP 所在省市（也支持 `-City` / `-Province` 手动指定），清洗并生成 **高清央视 + 主流卫视 + 本地台** 极速列表；
-  - 自动推送至电视 `/sdcard/tvbox/live.m3u` 与 `live.txt`，通过局域网接口自动配置 `mytv-android`（含台标与 EPG 节目单），并**默认设置为打开直进直播频道**（`appStartupScreen = "Live"`，可加 `-BootLaunch` 开启开机自启直进直播，或 `-KeepDashboard` 保留首页）。
+  - 自动识别电视 CPU 架构（32 位 `armeabi-v7a` / 64 位 `arm64-v8a`），**自动比对 GitHub 最新 Release**，未安装或版本落后时自动下载安装/覆盖更新 `mytv-android`；
+  - 自动定位当前公网 IP 所在省市（也支持 `-City` / `-Province` 手动指定），清洗并生成 **高清央视 + 主流卫视 + 本地台** 极速列表（**同时保留 IPv4+IPv6，有公网 IPv6 时优先 IPv6 线路，无 IPv6 自动跳过**）；
+  - **仅推送并配置 `mytv-android`**（`/sdcard/tvbox/live.m3u`），按电视硬件分档自动下发流畅优先的最佳解码与直进直播配置（`appStartupScreen = "Live"`，可加 `-BootLaunch` 开启开机自启直进直播，或 `-KeepDashboard` 保留首页）。
 - **🧹 全平台通用免 Root「一键清理」&「自动刷新直播源」电视小工具（`android-apps/`）**
   - **`TvCleaner.apk`（`com.tvoptimizer.cleaner`）**：适用于 **Android 5.0+ 全品牌安卓智能电视** 的免 Root 一键清理 App；动态保护当前默认桌面、输入法、已启用无障碍服务及各大品牌核心/投屏/语音包，遥控器一点释放后台缓存并显示可用内存变化；
-  - **`MytvLiveUpdater.apk`（`com.tvoptimizer.mytvupdater`）**：免 Root 电视端自动刷新直播订阅源 App；自动识别 **IPv4 / IPv6 双栈** 与当前省市本地台（可选 `/sdcard/tvbox/region.txt` 覆盖），直连测速优选最快 3 条线路并同步 `mytv-android` 与 `TVBoxOSC`；
+  - **`MytvLiveUpdater.apk`（`com.tvoptimizer.mytvupdater` v2.2）**：免 Root 电视端自动刷新直播订阅源 App；**仅配置 `mytv-android`**，自动识别 **IPv4 / IPv6 双栈（IPv6 优先，无公网 IPv6 自动跳过）** 与当前省市本地台（可选 `/sdcard/tvbox/region.txt` 覆盖），直连测速优选最快 3 条线路并同步 `:10591` 接口与最佳流畅预设；
   - 两个 APK 均由 GitHub Actions 从 `android-apps/` 源码自动编译签名并附带 `SHA256SUMS.txt` 发布至 [Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest)，也可通过 `Manage-Smart-TV.bat` 一键自动下载安装。
 - **🚀 小米优先 · 全品牌智能电视一键深度优化与去广告（`Manage-Smart-TV.bat`）**
   - 自动识别电视品牌与 Android 版本并加载 `profiles/*.json`（**小米/红米 MIUI TV / 澎湃 OS 优先深度适配**，内置海信/Vidda、TCL/雷鸟、创维/酷开及通用 Android TV 兜底）；
   - 交互式 **7 合 1 菜单**：**一键深度优化与彻底去广告（装开源全家桶 + 彻底关广告/遥测/推送 + 提速 + Aerial 无广告桌面）** / 原生洁净模式 / Aerial 桌面守护 / 仅关广告清缓存 / 一键流畅加速 / 仅装开源全家桶 / **100% 完全还原出厂状态**；
   - 新版小米电视（Android 7.0+）自动执行可逆 `pm disable-user --user 0` + `WAKE_LOCK ignore` + 强停，老旧 Android 6 自动无损降级；
-  - 自动按 Android 版本与 CPU 架构分流安装开源全家桶（Android 7+ 自动装 `FongMi/TV`，Android 6 自动装 `TVBoxOSC`，同步安装 `Aerial TV` + `LiteCast`）；
+  - **已移除 `FongMi/TV`**，统一按电视 CPU 架构与硬件分档自动抓取并更新至 GitHub 最新 Release：`Aerial TV`（`standard`）+ `LiteCast` + `mytv-android` + `TVBoxOSC`（自动选 `java32` / `java64`）+ **`SmartTube`**（含地区/SponsorBlock 优化指引）+ 可选 **`FlClash`**（Android 7+，运行时交互索要订阅并引导仅代理 SmartTube）；
   - 严格执行双层白名单保护（HDMI 信号源、蓝牙遥控器、系统设置、Wi-Fi、小爱语音、小米互联投屏永不误停）。
 - **🛡️ 路由器级小米电视广告拦截规则（`output/ad_domains.txt` & `output/ad_rules.yaml`）**
   - 内置 41 条实机逆向提取的小米电视开机广告、屏保广告与遥测上报域名，可直接导入 AdGuard Home、OpenWrt、Clash/Mihomo 等路由器规则，从网络层彻底阻断广告预加载。
@@ -53,17 +53,18 @@
 | 类别 | 软件名称 | 官方 GitHub 仓库 | 适用系统 / 架构备注 | 选型理由 |
 | :--- | :--- | :--- | :--- | :--- |
 | **无广告桌面** | **Aerial TV** | [pengchujin/aerial-tv](https://github.com/pengchujin/aerial-tv/releases) | Android 5.0+（通用 `aerial-standard.apk`） | 界面清爽极简，大图标对老人极其友好；支持开机守护、壁纸替换与 ADB 常开 |
-| **纯看电视直播** | **mytv-android** | [mytv-android/mytv-android](https://github.com/mytv-android/mytv-android/releases) | Android 6.0+（按电视选 `armeabi-v7a` 或 `arm64-v8a` 的 `original` 版） | **老人看直播首选**：启动直进电视画面、遥控器上下键换台；支持脚本自动下载与 `:10591` 一键推送配置 |
-| **老旧电视点播/直播** | **TVBoxOSC** | [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC/releases) | Android 4.4+ / 5.0+ / 6.0+（老旧 32 位电视选 `java32` 版） | 极佳的旧系统兼容性（`minSdk 19`），1GB 内存老电视流畅运行；支持读取本地 `/sdcard/tvbox/` 直播配置 |
-| **高版本电视影视** | **FongMi / TV (影视)** | [FongMi/TV](https://github.com/FongMi/TV/releases) | **仅限 Android 7.0+ (SDK 24+)**，选 `leanback` + 对应架构版 | 现代 TV 端体验最好、维护最活跃的点播+直播开源客户端（Android 6 老电视请改用 TVBoxOSC） |
+| **纯看电视直播** | **mytv-android** | [mytv-android/mytv-android](https://github.com/mytv-android/mytv-android/releases) | Android 6.0+（按电视选 `armeabi-v7a` 或 `arm64-v8a` 的 `original` 版） | **老人看直播首选**：启动直进电视画面、遥控器上下键换台；支持自动更新与 `:10591` 一键写入 IPv6 优先配置 |
+| **综合点播/影视** | **TVBoxOSC** | [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC/releases) | Android 4.4+（按架构自动选 `java32` / `java64`） | 已取代 `FongMi/TV`，全版本安卓电视兼容、包体轻（~19 MB）、低内存与 Amlogic 表现稳定；支持交互式推送个人合法配置地址 |
+| **YouTube TV** | **SmartTube** | [yuliskov/SmartTube](https://github.com/yuliskov/SmartTube/releases) | Android 4.2+（按架构自动选 `armeabi-v7a` / `arm64-v8a`） | 免 GMS、无广告、扫码登录、SponsorBlock；Android 7+ 自动停用易崩溃的 `UpdateChannelsReceiver` |
+| **轻量代理（可选）** | **FlClash** | [chen08209/FlClash](https://github.com/chen08209/FlClash/releases) | **Android 7.0+ (SDK 24+)**（选 `armv7` / `arm64`） | Mihomo 内核、直吃 Clash 订阅；脚本运行时交互索要订阅地址（不落盘不入库）并引导仅代理 SmartTube。Android 6 请改用 [sing-box SFA](https://github.com/SagerNet/sing-box/releases) `legacy-android-5` |
 | **轻量无广告投屏** | **LiteCast** | [Jaqennn/LiteCast](https://github.com/Jaqennn/LiteCast/releases) | Android 5.0+（通用版） | 零广告替代乐播投屏，支持 iPhone/iPad AirPlay 镜像与手机视频 App DLNA 投屏 |
 | **通用免 Root 一键清理** | **TvCleaner**（本仓库源码） | [本仓库 Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | **Android 5.0+ 全品牌通用（免 Root）** | 动态保护桌面/输入法/无障碍服务/投屏/语音，一点温和释放后台内存 |
-| **直播源自动刷新工具** | **MytvLiveUpdater**（本仓库源码） | [本仓库 Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | **Android 5.0+ 通用（免 Root，双栈 IPv4/IPv6）** | 自动定位省市与 IPv6、直连测速优选 3 线并同步 `mytv-android`（默认直进直播） |
+| **直播源自动刷新工具** | **MytvLiveUpdater**（本仓库源码） | [本仓库 Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | **Android 5.0+ 通用（免 Root，双栈 IPv6 优先）** | 仅配 `mytv-android`，自动定位省市与 IPv6、直连测速优选 3 线并同步直进直播 |
 | **ADB 调试工具** | **Android Platform-Tools** | [Google 官方下载](https://developer.android.com/tools/releases/platform-tools) | Windows / macOS / Linux | **无需手动折腾**：首次运行本仓库脚本若未检测到 ADB，会自动询问一键下载解压至 `tools/platform-tools/` |
 
-> **老人电视极简组合建议**：
-> - **Android 6 及以下老电视（1GB 内存）**：`Aerial TV`（无广告桌面）+ `mytv-android`（看直播）+ `TVBoxOSC (java32)`（点播/备用）+ `LiteCast`（投屏）
-> - **Android 7 及以上较新电视**：`Aerial TV` + `mytv-android`（纯直播）+ `FongMi/TV (leanback)`（综合影视）+ `LiteCast`
+> **统一推荐组合**：`Aerial TV`（无广告桌面）+ `mytv-android`（纯直播，IPv6 优先）+ `TVBoxOSC`（`java32` / `java64`）+ `SmartTube` + `LiteCast` + 可选 `FlClash`（Android 7+，仅代理 SmartTube）。
+>
+> **外部参考索引**：TV 应用与 TVBox 接口参考可自行查阅社区仓库 [youhunwl/TVAPP](https://github.com/youhunwl/TVAPP)（本仓库不内置、不托管任何第三方点播源，请自行甄别合规性）。
 
 ---
 
@@ -109,7 +110,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-tv-live.ps1
 ### 3. 小米及全品牌电视一键深度优化、去广告与提速
 
 直接双击根目录下的 **`Manage-Smart-TV.bat`**，脚本会自动识别品牌与 Android 版本并展示 7 合 1 菜单：
-- **`[1]` 一键深度优化与彻底去广告（强烈推荐新电视 / 父母家新版小米电视首次使用）**：自动安装开源无广告全家桶（`Aerial TV` + `LiteCast` + Android 7+ 装 `FongMi/TV` / Android 6 装 `TVBoxOSC`）→ 启用 Aerial 守护与 ADB 常开 → 彻底停用所有命中的广告/遥测/推送/购物/乐播包 + 关动画提速 + 清缓存 → 经你遥控器实测 Aerial 正常后可选可逆停用原厂桌面；
+- **`[1]` 一键深度优化与彻底去广告（强烈推荐新电视 / 父母家新版小米电视首次使用）**：自动安装/更新最新开源无广告全家桶（`Aerial TV` + `LiteCast` + `mytv-android` + `TVBoxOSC` + `SmartTube` + 可选 `FlClash`）→ 启用 Aerial 守护与 ADB 常开 → 彻底停用所有命中的广告/遥测/推送/购物/乐播包 + 关动画提速 + 清缓存 → 经你遥控器实测 Aerial 正常后可选可逆停用原厂桌面；
 - **`[2]` 原生洁净模式**：保留原厂桌面与必要功能，彻底停用/强停广告与无关插件 + 清广告缓存；
 - **`[3]` Aerial 无广告桌面模式**：启用/修复 Aerial 桌面守护 + ADB 常开 + 清广告缓存；
 - **`[4]` 仅彻底关闭广告与清缓存（不切换桌面）**；

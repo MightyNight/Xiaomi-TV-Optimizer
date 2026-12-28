@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.2.0 (2026-12-28)
+
+### 新增与变更 (Added & Changed)
+- **全家桶精简统一并自动更新至 GitHub 最新 Release（`scripts/install-tv-suite.ps1`、`scripts/common-adb.ps1`）**：
+  - **移除 `FongMi/TV`**，全平台统一为：`Aerial TV`（`standard`）+ `LiteCast` + `mytv-android` + `TVBoxOSC`（按 32/64 位自动匹配 `java32` / `java64`）+ **`SmartTube`** + 可选 **`FlClash`** + 自研 `TvCleaner` / `MytvLiveUpdater`；
+  - 安装前自动读取电视当前 `versionName` 与 GitHub `releases/latest` 对比，低于最新版自动下载覆盖更新（离线回退 `apks/`）。
+- **新增 `SmartTube` 与可选 `FlClash`（仅代理 SmartTube）集成**：
+  - `SmartTube`（`org.smarttube.stable`）：自动加入电池优化白名单，Android 7+ 自动停用易崩溃的 `UpdateChannelsReceiver`，支持自动推送 `apks/SmartTubeBackup/`，并输出「首页显示国家/地区 + SponsorBlock 默认开启 + 流畅画质」优化指引；
+  - `FlClash`（`com.follow.clash`，Android 7.0+ / SDK 24+）：支持运行时交互式索要订阅地址（绝不写入仓库或日志），通过 `flclash://install-config` 拉起导入并引导开启访问控制仅代理 `SmartTube`（Android 6 老电视提示改用 `sing-box SFA legacy-android-5` 或局域网代理）。
+- **TVBoxOSC 可选自定义接口推送与硬件分档优化**：不内置任何第三方盗版点播源，支持交互式粘贴个人配置地址（`http(s)://` 或 `clan://localhost/`）并自动通过 `:9978` / `:9979` 推送，同时按内存与芯片平台（含 Amlogic）输出 `TextureView` / `SurfaceView` 等最佳预设。
+- **直播更新仅配置 `mytv-android` 且 IPv6 优先（`scripts/clean-cn-tv.mjs`、`scripts/update-tv-live.ps1`、`MytvLiveUpdater` v2.2）**：
+  - 停止生成/推送 TVBox 直播文件 `live.txt`，专心配置 `mytv-android`（`/sdcard/tvbox/live.m3u`）；
+  - 保留 IPv4 + IPv6 双栈测速（每台最多保留 3 条线路），**检测到公网 IPv6 时按「IPv6 优先 → 再按延迟最低」排序**（无公网 IPv6 自动跳过全部 IPv6 源）；
+  - `update-tv-live.ps1` 同步支持自动检查更新 `mytv-android` 最新版，并按硬件分档（低/中/高配）自动写入 `MEDIA3` + `SURFACE_VIEW` + `stopPreviousMediaItem=true` + 关预览动画等最优配置。
+
 ## v2.1.0 (2026-12-23)
 
 ### 新增 (Added)

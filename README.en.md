@@ -28,16 +28,16 @@ Older Smart TVs (such as 1GB RAM Xiaomi TVs running Android 6/7) and TVs set up 
 
 - **One-Click Live TV Deployment (`Update-Live-TV.bat`)**:
   - Auto-detects LAN subnet and prompts for TV IP on first run or network switch (press Enter to reuse on the same subnet).
-  - Checks if `mytv-android` is installed on the TV; if missing, auto-downloads the exact architecture match (`armeabi-v7a` / `arm64-v8a`) from GitHub Releases and installs it via ADB.
-  - Auto-detects user's province/city (overrideable via `-City` / `-Province`), probes public IPv4/IPv6 streams with 100 concurrency, pushes `/sdcard/tvbox/live.m3u` & `live.txt`, and auto-configures `mytv-android` via its local API (`:10591`).
+  - Checks `mytv-android` against the latest GitHub Release; if missing or outdated, auto-downloads the exact architecture match (`armeabi-v7a` / `arm64-v8a`) and installs/updates it via ADB.
+  - Auto-detects user's province/city (overrideable via `-City` / `-Province`), probes public IPv4/IPv6 streams with 100 concurrency (**keeps both IPv4 & IPv6 with IPv6 prioritized first; skips IPv6 automatically when unavailable**), pushes `/sdcard/tvbox/live.m3u` **for `mytv-android` only**, and applies hardware-tiered smooth-first configs via `:10591`.
   - Sets `appStartupScreen = "Live"` by default so `mytv-android` **opens directly into live TV playback** (elder-friendly); pass `-BootLaunch` to also enable auto-launch on TV power-on, or `-KeepDashboard` to keep the dashboard home screen.
 - **Universal Non-Root Android TV Helper Apps (`android-apps/`)**:
   - **`TvCleaner.apk` (`com.tvoptimizer.cleaner`)**: Universal non-root background memory cleaner for **Android 5.0+ Smart TVs**. Dynamically protects the active HOME launcher, default IME, enabled accessibility services, and essential system/casting/voice packages across Xiaomi, Hisense, TCL, Skyworth, Google TV, Aerial TV, and LiteCast.
-  - **`MytvLiveUpdater.apk` (`com.tvoptimizer.mytvupdater`)**: Non-root on-TV live playlist updater with **IPv4/IPv6 dual-stack probing**, auto province/city detection (optional `/sdcard/tvbox/region.txt` override), top-3 route selection per channel, atomic writes to `/sdcard/tvbox/live.{m3u,txt}`, and live sync to `mytv-android` (`:10591`) defaulting to `Live` startup.
+  - **`MytvLiveUpdater.apk` (`com.tvoptimizer.mytvupdater` v2.2)**: Non-root on-TV live playlist updater **for `mytv-android` only**, with **IPv4/IPv6 dual-stack probing (IPv6 prioritized)**, auto province/city detection (optional `/sdcard/tvbox/region.txt` override), top-3 route selection per channel, atomic writes to `/sdcard/tvbox/live.m3u`, and live sync to `mytv-android` (`:10591`).
   - Both APKs are built and signed automatically from source by GitHub Actions and attached to [Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) with `SHA256SUMS.txt`.
 - **Xiaomi-First Multi-Brand Deep Optimizer (`Manage-Smart-TV.bat`)**:
   - Auto-detects TV brand & Android SDK and loads `profiles/*.json` (Xiaomi/Redmi priority, plus Hisense, TCL, Skyworth, and Generic Android TV fallback).
-  - 7-in-1 interactive menu including **One-Click Full Optimization** (auto-installs Aerial TV + LiteCast + FongMi/TV for Android 7+ or TVBoxOSC for Android 6, disables all detected ads/telemetry/bloat reversibly, boosts UI speed, and guards Aerial launcher with brick-safe confirmation) and **100% Factory Rollback**.
+  - 7-in-1 interactive menu including **One-Click Full Optimization** (auto-installs/updates latest GitHub Releases of Aerial TV + LiteCast + `mytv-android` + `TVBoxOSC` [`java32`/`java64`] + `SmartTube` + optional `FlClash` [Android 7+, per-app proxy for SmartTube only]; disables detected ads/telemetry/bloat reversibly, boosts UI speed, and guards Aerial launcher with brick-safe confirmation) and **100% Factory Rollback**.
   - Preserves HDMI inputs, Bluetooth remote, Settings, Wi-Fi, Voice Assistant, and native casting.
 - **Router-Level Ad-Block Lists (`output/ad_domains.txt` & `output/ad_rules.yaml`)**:
   - 41 reverse-engineered Xiaomi TV ad & telemetry domains ready for AdGuard Home, OpenWrt, or Clash/Mihomo.
@@ -50,14 +50,17 @@ No APKs are stored in this repository. Download from official GitHub Releases as
 
 | Category | App | Official GitHub Releases | Compatibility & Notes |
 | :--- | :--- | :--- | :--- |
-| **Ad-Free Launcher** | **Aerial TV** | [pengchujin/aerial-tv](https://github.com/pengchujin/aerial-tv/releases) | Android 5.0+ (`aerial-standard.apk`). Clean large-icon UI ideal for seniors; supports boot guard & keep-ADB. |
-| **Live TV Player** | **mytv-android** | [mytv-android/mytv-android](https://github.com/mytv-android/mytv-android/releases) | Android 6.0+ (`armeabi-v7a` or `arm64-v8a` `original` APK). Auto-installed & auto-configured by `Update-Live-TV.bat`. |
-| **Legacy TV Media** | **TVBoxOSC** | [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC/releases) | Android 4.4+ (`java32` for legacy 32-bit TVs). Reads local `/sdcard/tvbox/` configs smoothly on 1GB RAM. |
-| **Modern TV Media** | **FongMi / TV** | [FongMi/TV](https://github.com/FongMi/TV/releases) | **Android 7.0+ (SDK 24+) only** (`leanback` build). Best modern experience for newer TVs. |
+| **Ad-Free Launcher** | **Aerial TV** | [pengchujin/aerial-tv](https://github.com/pengchujin/aerial-tv/releases) | Android 5.0+ (`aerial-standard.apk`). Clean large-icon UI ideal for seniors; auto-updated to latest release. |
+| **Live TV Player** | **mytv-android** | [mytv-android/mytv-android](https://github.com/mytv-android/mytv-android/releases) | Android 6.0+ (`armeabi-v7a` / `arm64-v8a` `original`). Auto-updated & configured IPv6-first by `Update-Live-TV.bat`. |
+| **VOD / Media Hub** | **TVBoxOSC** | [j4Uq/TVBoxOSC](https://github.com/j4Uq/TVBoxOSC/releases) | Android 4.4+ (auto-picks `java32` / `java64`). Replaces `FongMi/TV`; lightweight (~19 MB), optional user-supplied config push. |
+| **YouTube TV** | **SmartTube** | [yuliskov/SmartTube](https://github.com/yuliskov/SmartTube/releases) | Android 4.2+ (`armeabi-v7a` / `arm64-v8a`). Ad-free, SponsorBlock, no GMS; disables crashy `UpdateChannelsReceiver` on Android 7+. |
+| **Optional VPN Proxy** | **FlClash** | [chen08209/FlClash](https://github.com/chen08209/FlClash/releases) | **Android 7.0+ (SDK 24+)** (`armv7` / `arm64`). Interactive deep-link subscription import (never saved to repo) & guided SmartTube-only proxy. For Android 6, use [sing-box SFA](https://github.com/SagerNet/sing-box/releases) `legacy-android-5`. |
 | **Ad-Free Casting** | **LiteCast** | [Jaqennn/LiteCast](https://github.com/Jaqennn/LiteCast/releases) | Android 5.0+. Lightweight ad-free AirPlay & DLNA receiver. |
 | **Non-Root TV Cleaner** | **TvCleaner** (this repo) | [Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | Android 5.0+, all TV brands. Dynamically protects launcher/IME/accessibility/casting/voice. |
-| **Live Playlist Updater** | **MytvLiveUpdater** (this repo) | [Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | Android 5.0+, dual-stack IPv4/IPv6, auto-geo, syncs `mytv-android` (direct-to-live). |
+| **Live Playlist Updater** | **MytvLiveUpdater** (this repo) | [Releases](https://github.com/MightyNight/Xiaomi-TV-Optimizer/releases/latest) | Android 5.0+, dual-stack IPv6-first, `mytv-android` only (direct-to-live). |
 | **ADB Tool** | **Platform-Tools** | [Google Official](https://developer.android.com/tools/releases/platform-tools) | Auto-downloaded by scripts to `tools/platform-tools/` if not found on your PC. |
+
+> **External Reference**: For community TV app indexes and TVBox config references, see [youhunwl/TVAPP](https://github.com/youhunwl/TVAPP) (external third-party repository; this repo does not bundle or host any VOD sources).
 
 ---
 
