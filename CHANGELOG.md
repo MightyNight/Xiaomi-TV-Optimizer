@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.2.1 (2026-12-28)
+
+### 优化 (Changed)
+- 升级 GitHub Actions 发布流水线至最新主版本（`actions/checkout@v7`、`actions/setup-node@v7` / Node.js 24、`actions/setup-java@v6`、`softprops/action-gh-release@v3`），消除 Node.js 20 与旧版 Action 弃用警告。
+
 ## v2.2.0 (2026-12-28)
 
 ### 新增与变更 (Added & Changed)
