@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## v2.3.0 (2027-01-01)
+
+### 新增与变更 (Added & Changed)
+- **`MytvLiveUpdater.apk` 大版本升级至 v3.5（纯直播双栈 + 三网精选 + 影视轮播与海外英语）**：
+  - **总清单源头审计精简与三网扩展**：剔除 11 个失效、空壳、重度点播/音频污染源（如 `fanmingming-v6`、`zbds-v6`、`BigBigGrandG`、`iyouhun`、`Kimentanm`、`suxuang` 等），扩展并置顶江苏移动/联通、安徽联通、浙江移动电信、北京联通/移动及全国汇总等 **16 个主力源**（保留 `iptv-org/zho` 与 `Free-TV` 仅作扩展频道来源，不挤占国内主力频道名额）。
+  - **5 层纯直播严格过滤（彻底拦截点播与僵尸假直播）**：预过滤 `.mp4`/`.mkv`/`.mp3`、`/upic/`、`kwimgs.com`、`/vod/`、`playseek=`、`VOD` 分组及过期 `RTS=` token；阶段 A 校验 `Content-Type`、大体积 Range 文件、Master Playlist 解包（优先 ≤6.5Mbps）、`#EXT-X-ENDLIST` / `PLAYLIST-TYPE:VOD/EVENT`、`#EXTINF > 25` 与 `#EXT-X-PROGRAM-DATE-TIME` 新鲜度（±20 分钟，拦截几年冻结的僵尸假直播）；阶段 B 检测分片 `ftyp` 伪装 MP4 魔数并对无 `PDT` 的 HLS 做序列滚动校验。
+  - **自适应低并发防误杀 + 轮询双栈探测 + 慢源保底补齐**：按设备内存/系统自动分档（低配 RAM ≤ 1.5GB 或 API ≤ 25：阶段 A `12` 线程 / 阶段 B **`2`** 线程；高配：阶段 A `16` 线程 / 阶段 B **`4`** 线程），并改为按频道轮询交叉探测（本地台置顶、第 1 条 IPv6 + 第 1 条 IPv4 优先）及宽松复检保底通道，杜绝老旧电视并发拥塞误杀好源，测速全程 `FLAG_KEEP_SCREEN_ON` 防息屏。
+  - **每台最多 2 条最优源 + 双栈跨网容灾**：`MAX_PER_CHANNEL = 2`（双栈设备第 1 位最快 IPv6、第 2 位最快 IPv4 容灾；纯 IPv4 设备保留最快 2 条 IPv4）。
+  - **新增 2 个精选扩展分组**：`影视轮播`（精选 `CHC` / `Celestial` / 第一剧场 / 风云剧场 / 东森电影等）与 `海外英语`（精选 `NHK WORLD` / `France 24` / `Al Jazeera` / `Bloomberg` / `BBC` / `CNN` / `DW` / `CGTN` 等，严格排除 `VOD Italy` 等点播）。
+  - **分组对齐与自动双端同步**：央视/卫视分组名对齐 HTV 默认的 `央视` / `卫视` 并过滤纯音频广播台；补齐 **MYTV（`:10591`）未启动自动唤醒同步**（重置缓存并自动清理失效 `webview_demo.m3u` 与重复 `countries/cn.m3u`），同时支持 **HTV（`:10381`）** 自动推送与本机 `127.0.0.1:18888/live.m3u` 服务。
+
 ## v2.2.1 (2026-12-28)
 
 ### 优化 (Changed)
